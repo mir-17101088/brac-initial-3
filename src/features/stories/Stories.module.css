@@ -1,0 +1,91 @@
+.lead {
+  margin: 8px 0 16px;
+}
+
+.sent li {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.sent p {
+  color: var(--text);
+  white-space: pre-wrap;
+}
+
+.sent small {
+  display: block;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.sent b {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.form > div {
+  margin-bottom: 16px;
+}
+
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.photos li {
+  position: relative;
+}
+
+.photos img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: var(--r);
+}
+
+.photos button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--text);
+  background: var(--chrome);
+  border-radius: var(--r);
+}
+
+.form .tick {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 400;
+}
+
+.tick input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.error {
+  color: var(--err);
+  font-weight: 600;
+}
+
+.send {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 24px;
+  color: var(--on-act);
+  font-weight: 600;
+  font-size: 16px;
+  background: var(--act);
+  border-radius: var(--r);
+}

@@ -1,0 +1,1 @@
+`tokens-atlas.css` holds every colour, size and distance, night first, `:root[data-theme='light']` for the day. `atlas.css` holds what all pages share, the switches `html.rm` (less movement) and `html.lite` (data saver), and is imported once in `src/app/main.tsx`. How to use them: `docs/COMPONENTS.md`, The look.

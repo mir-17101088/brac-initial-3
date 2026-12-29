@@ -1,0 +1,250 @@
+# Accounts kept by this app (VITE_AUTH_ADAPTER=password). With BRAC's single sign-on only
+# AccountProfile is used; the rest stays unbuilt. Flows and rules: docs/ACCOUNTS.md.
+
+AccountOptions:
+  description: >-
+    What the sign-in pages need before anybody is signed in. Public, the same for everyone, so
+    it may be cached; it holds nothing about people.
+  type: object
+  additionalProperties: false
+  required:
+    [sign_up_open, needs_approval, email_domains, password_min_length, programmes, districts]
+  properties:
+    sign_up_open:
+      description: False hides "new account" everywhere and makes POST /account/sign-up answer 403 forbidden.
+      type: boolean
+    needs_approval:
+      description: True when a person at BRAC confirms every new account before it can sign in.
+      type: boolean
+    email_domains:
+      description: >-
+        Office e-mail domains a new account may use, lower case ("brac.net"). Empty means any
+        address. The app only repeats the rule; the server enforces it.
+      type: array
+      uniqueItems: true
+      maxItems: 20
+      items: { type: string, pattern: '^[a-z0-9.-]{3,100}$' }
+    password_min_length:
+      description: Length is the only rule for a password. Never ask for a capital letter or a sign.
+      type: integer
+      minimum: 8
+      maximum: 64
+    programmes:
+      description: >-
+        BRAC's list of programmes and departments, in the order to show. Empty while BRAC has not
+        sent one; the app then lets the person write it.
+      type: array
+      maxItems: 200
+      items: { type: string, minLength: 1, maxLength: 80 }
+    districts:
+      description: >-
+        The 64 districts with their upazilas and city police-station areas, because
+        GET /admin-areas needs a session.
+      type: array
+      maxItems: 64
+      items: { $ref: '#/PostingDistrict' }
+PostingDistrict:
+  type: object
+  additionalProperties: false
+  required: [id, name, upazilas]
+  properties:
+    id: { $ref: './common.yaml#/DistrictId' }
+    name: { type: string, minLength: 1, maxLength: 40 }
+    upazilas:
+      type: array
+      maxItems: 100
+      items: { $ref: '#/PostingUpazila' }
+PostingUpazila:
+  type: object
+  additionalProperties: false
+  required: [id, name]
+  properties:
+    id: { $ref: './common.yaml#/UpazilaId' }
+    name:
+      description: Bangla, or English where no Bangla spelling is settled yet.
+      type: string
+      minLength: 1
+      maxLength: 60
+
+# ---- What the person types -------------------------------------------------------------------
+PersonName:
+  type: string
+  minLength: 2
+  maxLength: 80
+StaffPin:
+  description: >-
+    BRAC's staff number. The app sends Latin digits also when Bangla ones were typed. The length
+    is a placeholder until BRAC tells us the real one.
+  type: string
+  pattern: '^[0-9]{3,16}$'
+OfficeEmail:
+  description: Compare it without regard to capitals.
+  type: string
+  format: email
+  maxLength: 254
+Password:
+  description: >-
+    Exactly as typed: no trimming, no change of digits. Hash it at once (Argon2id, or scrypt or
+    bcrypt), never store, log, mail or return it. Refuse well-known passwords, and the person's own
+    PIN or e-mail (422 validation_failed, field "password", code invalid_value).
+  type: string
+  format: password
+  minLength: 8
+  maxLength: 128
+EmailCode:
+  description: Always six Latin digits; the app turns Bangla digits into Latin ones.
+  type: string
+  pattern: '^[0-9]{6}$'
+
+SignUp:
+  type: object
+  additionalProperties: false
+  required: [name, pin, email, programme, posting_district_id, posting_upazila_id, password]
+  properties:
+    name: { $ref: '#/PersonName' }
+    pin: { $ref: '#/StaffPin' }
+    email: { $ref: '#/OfficeEmail' }
+    programme: { type: [string, 'null'], minLength: 1, maxLength: 80 }
+    posting_district_id: { $ref: './common.yaml#/DistrictId' }
+    posting_upazila_id:
+      description: Null for a district, regional or head office.
+      anyOf: [{ $ref: './common.yaml#/UpazilaId' }, { type: 'null' }]
+    password: { $ref: '#/Password' }
+SignIn:
+  type: object
+  additionalProperties: false
+  required: [login, password]
+  properties:
+    login:
+      description: The PIN or the office e-mail. Anything with an @ is an e-mail.
+      type: string
+      minLength: 1
+      maxLength: 254
+    password: { type: string, format: password, minLength: 1, maxLength: 128 }
+PasswordForgotten:
+  type: object
+  additionalProperties: false
+  required: [email]
+  properties:
+    email: { $ref: '#/OfficeEmail' }
+PasswordReset:
+  type: object
+  additionalProperties: false
+  required: [challenge_id, code, password]
+  properties:
+    challenge_id: { $ref: '#/ChallengeId' }
+    code: { $ref: '#/EmailCode' }
+    password: { $ref: '#/Password' }
+PasswordChange:
+  type: object
+  additionalProperties: false
+  required: [current_password, new_password]
+  properties:
+    current_password: { type: string, format: password, minLength: 1, maxLength: 128 }
+    new_password: { $ref: '#/Password' }
+
+# ---- The code by e-mail ----------------------------------------------------------------------
+ChallengeId:
+  description: >-
+    Random, at least 128 bits. Worth nothing without the code, so the app may keep it for the
+    tab: people leave the browser to read the e-mail, and old phones throw the page away.
+  type: string
+  pattern: '^[A-Za-z0-9_-]{16,80}$'
+CodeChallenge:
+  description: A six-digit code is on its way. The code itself is only ever in the e-mail.
+  type: object
+  additionalProperties: false
+  required: [challenge_id, sent_to, expires_at, resend_at]
+  properties:
+    challenge_id: { $ref: '#/ChallengeId' }
+    sent_to:
+      description: The address with most of it hidden ("n•••••@example.org").
+      type: string
+      minLength: 3
+      maxLength: 254
+    expires_at:
+      description: Ten minutes after it was sent.
+      allOf: [{ $ref: './common.yaml#/DateTime' }]
+    resend_at:
+      description: From this moment on another code may be asked for (60 seconds).
+      allOf: [{ $ref: './common.yaml#/DateTime' }]
+CodeResend:
+  type: object
+  additionalProperties: false
+  required: [challenge_id]
+  properties:
+    challenge_id: { $ref: '#/ChallengeId' }
+CodeCheck:
+  type: object
+  additionalProperties: false
+  required: [challenge_id, code]
+  properties:
+    challenge_id: { $ref: '#/ChallengeId' }
+    code: { $ref: '#/EmailCode' }
+CodeResult:
+  type: object
+  additionalProperties: false
+  required: [state]
+  properties:
+    state:
+      description: >-
+        signed_in: the account exists now and the session cookies are set. waiting: the account
+        exists, somebody at BRAC has to confirm it first, no cookies. code_ok: the code of a
+        forgotten password is right and stays good until the new password is sent.
+      type: string
+      enum: [signed_in, waiting, code_ok]
+
+# ---- The person ------------------------------------------------------------------------------
+AccountProfile:
+  description: >-
+    What /account shows. The same endpoint serves BRAC's single sign-on: `editable` is then
+    empty and `has_password` false. Never a password, a hash, a code or a token.
+  type: object
+  additionalProperties: false
+  required:
+    - name
+    - pin
+    - email
+    - programme
+    - posting_district_id
+    - posting_upazila_id
+    - editable
+    - has_password
+    - deletion_asked_at
+  properties:
+    name: { $ref: '#/PersonName' }
+    pin: { type: string, minLength: 1, maxLength: 16 }
+    email: { type: [string, 'null'], format: email, maxLength: 254 }
+    programme: { type: [string, 'null'], minLength: 1, maxLength: 80 }
+    posting_district_id:
+      anyOf: [{ $ref: './common.yaml#/DistrictId' }, { type: 'null' }]
+    posting_upazila_id:
+      anyOf: [{ $ref: './common.yaml#/UpazilaId' }, { type: 'null' }]
+    editable:
+      description: What this person may change here. The app shows no edit button for the rest.
+      type: array
+      uniqueItems: true
+      maxItems: 2
+      items: { type: string, enum: [programme, posting] }
+    has_password: { type: boolean }
+    deletion_asked_at:
+      anyOf: [{ $ref: './common.yaml#/DateTime' }, { type: 'null' }]
+AccountProfileUpdate:
+  description: >-
+    Send only the keys that changed. A district and its upazila always travel together, so an
+    upazila never points into another district.
+  type: object
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    programme: { type: [string, 'null'], minLength: 1, maxLength: 80 }
+    posting_district_id: { $ref: './common.yaml#/DistrictId' }
+    posting_upazila_id:
+      anyOf: [{ $ref: './common.yaml#/UpazilaId' }, { type: 'null' }]
+AccountDeletion:
+  x-later: true
+  type: object
+  additionalProperties: false
+  required: [deletion_asked_at]
+  properties:
+    deletion_asked_at: { $ref: './common.yaml#/DateTime' }

@@ -1,0 +1,27 @@
+/* Sits on the map, just above the panel (the page is the containing block). */
+.credit {
+  position: absolute;
+  bottom: 100%;
+  left: 12px; /* the south-east holds the tip of the country */
+  margin-bottom: 8px;
+  padding: 0 8px;
+  color: var(--body);
+  font-size: 14px;
+  line-height: 20px;
+  background: var(--map-halo);
+  border-radius: 4px;
+}
+
+.credit a {
+  text-decoration: underline;
+}
+
+@media (min-width: 1024px) {
+  .credit {
+    position: fixed;
+    right: 88px;
+    bottom: 24px;
+    left: auto;
+    margin: 0;
+  }
+}

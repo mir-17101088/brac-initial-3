@@ -1,0 +1,18 @@
+# Pages of a long list: ?limit=12&cursor=… gives {items, next_cursor or null, total}. Only the review
+# queue (later) needs them. A cursor stays valid while new items arrive.
+
+Cursor:
+  description: Opaque cursor from a previous page's next_cursor. Never build or parse one.
+  type: string
+  minLength: 1
+  maxLength: 512
+NextCursor:
+  description: Cursor for the next page; null on the last page.
+  type: [string, 'null']
+  minLength: 1
+  maxLength: 512
+Limit:
+  type: integer
+  minimum: 1
+  maximum: 50
+  default: 12

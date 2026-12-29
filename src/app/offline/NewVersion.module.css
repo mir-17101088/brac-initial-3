@@ -1,0 +1,99 @@
+/* The bar grows by one line: whatever is laid out by its height moves up with it. */
+@media (max-width: 1023.98px) {
+  :global(html[data-notice]) {
+    --bar: 132px;
+  }
+}
+
+.notice {
+  position: fixed;
+  right: 12px;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  left: 12px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  max-width: 420px;
+  height: 48px;
+  margin: 0 auto;
+  padding: 0 0 0 16px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 20px;
+  background: var(--raise);
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  animation: come 0.28s var(--out);
+}
+
+/* Lines of text end softly behind it, as they do behind the bar: over the page, under the bar. */
+.fade {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  height: calc(140px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--ground) 84%, transparent);
+  pointer-events: none;
+}
+
+:global([data-stage='full']) .fade {
+  background: linear-gradient(to top, var(--raise) 92%, transparent);
+}
+
+@keyframes come {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.notice p {
+  flex: 1;
+  min-width: 0;
+}
+
+.notice button {
+  height: 46px;
+  padding: 0 12px;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.notice button:disabled {
+  color: var(--soft);
+}
+
+.notice .close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  padding: 0;
+  color: var(--soft);
+  border-left: 1px solid var(--line);
+}
+
+@media (max-width: 340px) {
+  .notice {
+    right: 8px;
+    left: 8px;
+  }
+}
+
+/* On a computer the bar is on top and the map on the right: a corner of the map. */
+@media (min-width: 1024px) {
+  .notice {
+    right: 88px;
+    bottom: 24px;
+    left: auto;
+    width: 360px;
+  }
+
+  .fade {
+    display: none;
+  }
+}

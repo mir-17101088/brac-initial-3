@@ -1,0 +1,16 @@
+.ask {
+  padding: 12px 0;
+}
+
+.ask p {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.ask > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  margin-top: 12px;
+}

@@ -1,0 +1,23 @@
+.group {
+  overflow: hidden;
+  background: var(--raise);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+
+.group button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--text);
+}
+
+.group button + button {
+  border-top: 1px solid var(--line);
+}
+
+.group button:active {
+  background: var(--tint);
+}

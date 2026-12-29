@@ -1,0 +1,52 @@
+.button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 16px;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+  font-stretch: 90%;
+  text-align: center;
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: var(--r);
+  transition: transform var(--t-press) var(--out);
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button:disabled {
+  color: var(--soft);
+  cursor: default;
+}
+
+.main {
+  color: var(--on-act);
+  background: var(--act);
+}
+
+.plain {
+  background: var(--raise);
+  border-color: var(--edge);
+}
+
+.text {
+  min-height: 48px;
+  padding: 8px 0;
+  font-size: 16px;
+}
+
+.text span {
+  border-bottom: 1px solid var(--edge);
+}
+
+.wide {
+  display: flex;
+  width: 100%;
+}

@@ -1,0 +1,280 @@
+/* The pages about BRAC stand on the open ground, without cards: large type, drawings, the map. */
+.story > section + section {
+  margin-top: 64px;
+}
+
+.story h2 + p,
+.story h2 + ul {
+  margin-top: 16px;
+}
+
+.story h1 {
+  margin-bottom: 16px;
+}
+
+/* ---- Year by year ---- */
+.control {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.control button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  color: var(--text);
+  background: var(--raise);
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+}
+
+.control .after {
+  color: var(--on-act);
+  background: var(--act);
+  border-color: transparent;
+}
+
+.control button:disabled {
+  color: var(--soft);
+  background: var(--inset);
+  border-color: var(--line);
+  cursor: default;
+}
+
+.before svg {
+  transform: scaleX(-1);
+}
+
+.control input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  margin: 0;
+  background: none;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.control input::-webkit-slider-runnable-track {
+  height: 4px;
+  background: linear-gradient(to right, var(--sel) var(--at), var(--edge) var(--at));
+  border-radius: 2px;
+}
+
+.control input::-moz-range-track {
+  height: 4px;
+  background: linear-gradient(to right, var(--sel) var(--at), var(--edge) var(--at));
+  border-radius: 2px;
+}
+
+.control input::-webkit-slider-thumb {
+  width: 28px;
+  height: 28px;
+  margin-top: -12px;
+  background: var(--sel);
+  border: 4px solid var(--ground);
+  border-radius: 50%;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.control input::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: var(--sel);
+  border: 4px solid var(--ground);
+  border-radius: 50%;
+}
+
+/* As high as the longest year, so that nothing below it moves. */
+.told {
+  min-height: 296px;
+  padding-top: 16px;
+}
+
+.told > div {
+  animation: told 0.3s var(--out);
+}
+
+@keyframes told {
+  from {
+    opacity: 0;
+  }
+}
+
+.told p + p {
+  margin-top: 8px;
+}
+
+.told p + a {
+  margin-top: 16px;
+}
+
+/* ---- Whom it reaches ---- */
+.reach > svg {
+  margin-top: 24px;
+}
+
+.births {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 16px;
+  align-items: end;
+  margin-top: 48px;
+}
+
+.reach ul {
+  margin: 32px 0 16px;
+}
+
+.reach li + li,
+.more li + li {
+  margin-top: 16px;
+}
+
+/* ---- Fields of work: names that run on like a sentence ---- */
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.names a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--text);
+  font-weight: 600;
+  font-stretch: 90%;
+}
+
+.names span {
+  border-bottom: 1px solid var(--edge);
+}
+
+.names a:active {
+  color: var(--sel);
+}
+
+/* ---- Enterprises ---- */
+.shelf {
+  display: flex;
+  gap: 32px;
+  margin: 0 calc(var(--side) * -1);
+  padding: 8px var(--side);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.shelf::-webkit-scrollbar {
+  display: none;
+}
+
+.shelf a {
+  display: block;
+  width: 192px;
+}
+
+.shelf svg {
+  color: var(--edge);
+}
+
+.cut {
+  fill: none;
+  stroke: var(--ground);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.shelf b {
+  display: block;
+  margin: 16px 0 4px;
+  color: var(--text);
+  font-weight: 600;
+  font-stretch: 90%;
+}
+
+.shelf a:active b {
+  color: var(--sel);
+}
+
+/* ---- Values, sources ---- */
+.values li {
+  padding: 12px 0;
+  color: var(--text);
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+
+.values + :global(.small) {
+  margin-top: 16px;
+}
+
+.story details {
+  margin-top: 32px;
+}
+
+.sources li + li {
+  margin-top: 24px;
+}
+
+/* ---- One topic ---- */
+.topic h1 + p {
+  margin-top: 8px;
+}
+
+.topic .figure {
+  margin-top: 24px;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 32px;
+  font-stretch: 84%;
+  line-height: 40px;
+}
+
+.topic > :global(.small) {
+  margin-top: 4px;
+}
+
+.where {
+  margin-top: 32px;
+}
+
+.where p {
+  margin-bottom: 12px;
+  color: var(--text);
+}
+
+.more {
+  margin-top: 48px;
+}
+
+.more ul {
+  margin-bottom: 16px;
+}
+
+.next {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 48px;
+  padding: 16px 0;
+  color: var(--text);
+  border-top: 1px solid var(--line);
+}
+
+.next b {
+  display: block;
+  font-weight: 600;
+}
+
+.next:active {
+  color: var(--sel);
+}

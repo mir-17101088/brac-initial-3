@@ -1,0 +1,71 @@
+.segments {
+  display: flex;
+  padding: 4px;
+  background: var(--inset);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.segments button {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  color: var(--body);
+  font-weight: 600;
+  font-size: 16px;
+  font-stretch: 90%;
+  border-radius: var(--r);
+  transition:
+    background-color var(--t-fade),
+    color var(--t-fade);
+}
+
+.segments [aria-pressed='true'] {
+  color: var(--text);
+  background: var(--sel-bg);
+  box-shadow: inset 0 0 0 1.5px var(--sel);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rail {
+  flex-wrap: nowrap;
+  margin: 0 calc(var(--side) * -1);
+  padding: 4px var(--side);
+  overflow-x: auto;
+  overscroll-behavior-x: contain; /* the end of the rail must not turn into Back */
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.chips button {
+  flex: none;
+  min-height: 48px;
+  padding: 8px 16px;
+  color: var(--body);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  background: var(--raise);
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+  transition:
+    background-color var(--t-fade),
+    color var(--t-fade);
+}
+
+.chips [aria-pressed='true'] {
+  color: var(--text);
+  background: var(--sel-bg);
+  border-color: var(--sel);
+}

@@ -1,0 +1,52 @@
+.rim,
+.inner,
+.land {
+  fill: none;
+  stroke: var(--sel);
+  stroke-linejoin: round;
+}
+
+.stamp .rim {
+  fill: var(--sel-bg);
+  stroke-width: 2.6;
+}
+
+.stamp .inner {
+  stroke-width: 1;
+  stroke-dasharray: 1.2 3.2;
+  stroke-linecap: round;
+}
+
+.stamp .land {
+  fill: var(--sel);
+  fill-opacity: 0.34;
+  stroke-width: 1.8;
+}
+
+.empty .rim {
+  stroke: var(--edge);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 4;
+  opacity: 0.75;
+}
+
+.empty .land {
+  fill: var(--tint);
+  stroke: var(--edge);
+  stroke-width: 1.4;
+}
+
+.fresh {
+  animation: land 0.42s var(--out);
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(1.6) rotate(-8deg);
+  }
+
+  60% {
+    opacity: 1;
+  }
+}

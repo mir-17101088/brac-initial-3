@@ -1,0 +1,433 @@
+# Accounts kept by this app. The back-end team builds these when BRAC chooses own accounts
+# (VITE_AUTH_ADAPTER=password); with single sign-on only account-profile and account-deletion are
+# needed. The rules are here, once; mocks/handlers/account.ts follows them. Flows: docs/ACCOUNTS.md.
+#
+# Two statuses are chosen for the client's sake. It treats 401 as "your session ended" and repeats
+# 429 and 503 by itself, so wrong sign-in details are 422 and "too many tries" is 403.
+
+account-options:
+  get:
+    tags: [account]
+    operationId: getAccountOptions
+    summary: What the sign-in pages need before anybody is signed in
+    security:
+      - {}
+      - bearerAuth: []
+      - cookieAuth: []
+    responses:
+      '200':
+        description: OK
+        headers:
+          ETag: { $ref: '../openapi.yaml#/components/headers/ETag' }
+        content:
+          application/json:
+            schema: { $ref: '../schemas/account.yaml#/AccountOptions' }
+            examples:
+              open: { $ref: '../examples/account.yaml#/account-options' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+account-sign-up:
+  post:
+    tags: [account]
+    operationId: signUp
+    summary: Ask for an account; a code goes to the office e-mail
+    description: >-
+      Nothing exists until the code is checked: an unfinished sign-up is dropped after a day and
+      never holds a PIN or an address against its owner. Before going live, compare PIN, name and
+      e-mail with BRAC's staff list, or switch on `needs_approval`. Limit per address and per
+      network (5 an hour is enough).
+    security:
+      - {}
+      - bearerAuth: []
+      - cookieAuth: []
+    parameters:
+      - $ref: '../openapi.yaml#/components/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../schemas/account.yaml#/SignUp' }
+          examples:
+            sample: { $ref: '../examples/account.yaml#/sign-up' }
+    responses:
+      '201':
+        description: The code was sent.
+        content:
+          application/json:
+            schema: { $ref: '../schemas/account.yaml#/CodeChallenge' }
+            examples:
+              sent: { $ref: '../examples/account.yaml#/code-challenge' }
+      '403':
+        description: Sign-up is closed (forbidden), or too many tries (too_many_tries).
+        content:
+          application/problem+json:
+            schema: { $ref: '../schemas/common.yaml#/Problem' }
+            examples:
+              too-many-tries: { $ref: '../examples/errors.yaml#/problem-too-many-tries' }
+      '409':
+        description: An account with this PIN or this e-mail exists. `errors[]` names the field.
+        content:
+          application/problem+json:
+            schema: { $ref: '../schemas/common.yaml#/Problem' }
+            examples:
+              account-exists: { $ref: '../examples/errors.yaml#/problem-account-exists' }
+      '422': { $ref: '../openapi.yaml#/components/responses/ValidationFailed' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+account-codes:
+  post:
+    tags: [account]
+    operationId: resendCode
+    summary: Send another code
+    description: >-
+      The earlier code stops working. Allowed from `resend_at` on, at most five times per
+      challenge; after that too_many_tries.
+    security:
+      - {}
+      - bearerAuth: []
+      - cookieAuth: []
+    parameters:
+      - $ref: '../openapi.yaml#/components/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../schemas/account.yaml#/CodeResend' }
+          examples:
+            again: { $ref: '../examples/account.yaml#/code-resend' }
+    responses:
+      '200':
+        description: Sent again. Same `challenge_id`, new times.
+        content:
+          application/json:
+            schema: { $ref: '../schemas/account.yaml#/CodeChallenge' }
+      '403':
+        description: Too early or too often. `retry_after` says how many seconds are left.
+        content:
+          application/problem+json:
+            schema: { $ref: '../schemas/common.yaml#/Problem' }
+      '410':
+        description: The challenge is over; start again.
+        content:
+          application/problem+json:
+            schema: { $ref: '../schemas/common.yaml#/Problem' }
+            examples:
+              code-expired: { $ref: '../examples/errors.yaml#/problem-code-expired' }
+      '422': { $ref: '../openapi.yaml#/components/responses/ValidationFailed' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+account-codes-check:
+  post:
+    tags: [account]
+    operationId: checkCode
+    summary: Check the six digits
+    description: >-
+      A code lives ten minutes and stands five wrong tries, then it is dead (code_expired). For a
+      new account the right code makes the account, uses the code up and starts the session. For a
+      forgotten password it only answers code_ok; POST /account/password-reset/finish uses it up.
+    security:
+      - {}
+      - bearerAuth: []
+      - cookieAuth: []
+    parameters:
+      - $ref: '../openapi.yaml#/components/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../schemas/account.yaml#/CodeCheck' }
+          examples:
+            six-digits: { $ref: '../examples/account.yaml#/code-check' }
+    responses:
+      '200':
+        description: The code is right.
+        headers:
+          Set-Cookie: { $ref: '#/session-cookies' }
+        content:
+          application/json:
+            schema: { $ref: '../schemas/account.yaml#/CodeResult' }
+            examples:
+              signed-in: { $ref: '../examples/account.yaml#/code-signed-in' }
+              waiting: { $ref: '../examples/account.yaml#/code-waiting' }
+              code-ok: { $ref: '../examples/account.yaml#/code-ok' }
+      '409':
+        description: Somebody else took this PIN or e-mail in the meantime.
+        content:
+          application/problem+json:
+            schema: { $ref: '../schemas/common.yaml#/Problem' }
+      '410':
+        description: Ten minutes are over, or five wrong tries. Ask for another code.
+        content:
+          application/problem+json:
+            schema: { $ref: '../schemas/common.yaml#/Problem' }
+      '422':
+        description: The code is wrong (code_wrong).
+        content:
+          application/problem+json:
+            schema: { $ref: '../schemas/common.yaml#/Problem' }
+            examples:
+              code-wrong: { $ref: '../examples/errors.yaml#/problem-code-wrong' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+account-session:
+  post:
+    tags: [account]
+    operationId: signIn
+    summary: Sign in with PIN or office e-mail and password
+    description: >-
+      One answer for every wrong detail: the same code, message and time whether the PIN, the
+      e-mail or the password is wrong (compute a hash for unknown people too). After five wrong
+      tries for one account or twenty from one network, too_many_tries for fifteen minutes.
+      account_waiting only after the right password. Accept JSON only and compare `Origin` with
+      the app's own address, so another website cannot sign somebody in. Give a new session id at
+      every sign-in. Never store this body with the Idempotency-Key.
+    security:
+      - {}
+      - bearerAuth: []
+      - cookieAuth: []
+    parameters:
+      - $ref: '../openapi.yaml#/components/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../schemas/account.yaml#/SignIn' }
+          examples:
+            with-pin: { $ref: '../examples/account.yaml#/sign-in-pin' }
+            with-email: { $ref: '../examples/account.yaml#/sign-in-email' }
+    responses:
+      '204':
+        description: Signed in. GET /me tells who.
+        headers:
+          Set-Cookie: { $ref: '#/session-cookies' }
+      '403':
+        description: Too many tries (with `retry_after`), or the account waits for BRAC.
+        content:
+          application/problem+json:
+            schema: { $ref: '../schemas/common.yaml#/Problem' }
+            examples:
+              too-many-tries: { $ref: '../examples/errors.yaml#/problem-too-many-tries' }
+              account-waiting: { $ref: '../examples/errors.yaml#/problem-account-waiting' }
+      '422':
+        description: The details do not match (sign_in_failed).
+        content:
+          application/problem+json:
+            schema: { $ref: '../schemas/common.yaml#/Problem' }
+            examples:
+              sign-in-failed: { $ref: '../examples/errors.yaml#/problem-sign-in-failed' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+  delete:
+    tags: [account]
+    operationId: signOut
+    summary: Sign out on this device
+    description: >-
+      Ends the session on the server and clears both cookies. 204 also when there was no session,
+      so signing out never fails.
+    security:
+      - {}
+      - bearerAuth: []
+      - cookieAuth: []
+    responses:
+      '204':
+        description: Signed out.
+        headers:
+          Set-Cookie: { $ref: '#/session-cookies' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+account-password-reset:
+  post:
+    tags: [account]
+    operationId: forgotPassword
+    summary: Send a code for a forgotten password
+    description: >-
+      The same answer, after the same time, whether or not the address has an account. Only a
+      known address gets an e-mail; every code for an unknown one is wrong. Three an hour per
+      address.
+    security:
+      - {}
+      - bearerAuth: []
+      - cookieAuth: []
+    parameters:
+      - $ref: '../openapi.yaml#/components/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../schemas/account.yaml#/PasswordForgotten' }
+          examples:
+            address: { $ref: '../examples/account.yaml#/password-forgotten' }
+    responses:
+      '201':
+        description: If the address has an account, a code is on its way.
+        content:
+          application/json:
+            schema: { $ref: '../schemas/account.yaml#/CodeChallenge' }
+      '403':
+        description: Too many tries.
+        content:
+          application/problem+json:
+            schema: { $ref: '../schemas/common.yaml#/Problem' }
+      '422': { $ref: '../openapi.yaml#/components/responses/ValidationFailed' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+account-password-reset-finish:
+  post:
+    tags: [account]
+    operationId: resetPassword
+    summary: Set a new password with the code
+    description: >-
+      Uses the code up, ends every session of the account and starts one here. Tell the owner by
+      e-mail that the password was changed.
+    security:
+      - {}
+      - bearerAuth: []
+      - cookieAuth: []
+    parameters:
+      - $ref: '../openapi.yaml#/components/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../schemas/account.yaml#/PasswordReset' }
+          examples:
+            new-password: { $ref: '../examples/account.yaml#/password-reset' }
+    responses:
+      '204':
+        description: Changed and signed in.
+        headers:
+          Set-Cookie: { $ref: '#/session-cookies' }
+      '403':
+        description: The account waits for BRAC (account_waiting). The new password is kept.
+        content:
+          application/problem+json:
+            schema: { $ref: '../schemas/common.yaml#/Problem' }
+      '410':
+        description: The code is no longer valid.
+        content:
+          application/problem+json:
+            schema: { $ref: '../schemas/common.yaml#/Problem' }
+      '422': { $ref: '../openapi.yaml#/components/responses/ValidationFailed' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+account-password:
+  put:
+    tags: [account]
+    operationId: changePassword
+    summary: Change the password
+    description: >-
+      A wrong present password is 422 validation_failed on the field "current_password"; it
+      counts like a wrong sign-in. Ends the other sessions and keeps this one. Tell the owner by
+      e-mail.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../schemas/account.yaml#/PasswordChange' }
+          examples:
+            change: { $ref: '../examples/account.yaml#/password-change' }
+    responses:
+      '204': { description: Changed. }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403':
+        description: Too many tries, or the account has no password here (forbidden).
+        content:
+          application/problem+json:
+            schema: { $ref: '../schemas/common.yaml#/Problem' }
+      '422': { $ref: '../openapi.yaml#/components/responses/ValidationFailed' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+account-profile:
+  get:
+    tags: [account]
+    operationId: getAccountProfile
+    summary: My profile
+    responses:
+      '200':
+        description: OK
+        headers:
+          ETag: { $ref: '../openapi.yaml#/components/headers/ETag' }
+          Cache-Control: { $ref: '../openapi.yaml#/components/headers/CacheControl' }
+        content:
+          application/json:
+            schema: { $ref: '../schemas/account.yaml#/AccountProfile' }
+            examples:
+              own-account: { $ref: '../examples/account.yaml#/profile-own' }
+              single-sign-on: { $ref: '../examples/account.yaml#/profile-sso' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+  patch:
+    tags: [account]
+    operationId: updateAccountProfile
+    summary: Change programme or posting
+    description: Only what `editable` allows; anything else is 403 forbidden. GET /me shows it at once.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../schemas/account.yaml#/AccountProfileUpdate' }
+          examples:
+            new-posting: { $ref: '../examples/account.yaml#/profile-update' }
+    responses:
+      '200':
+        description: The profile after the change.
+        content:
+          application/json:
+            schema: { $ref: '../schemas/account.yaml#/AccountProfile' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '422': { $ref: '../openapi.yaml#/components/responses/ValidationFailed' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+# Later: the app has no button for it yet.
+account-deletion:
+  post:
+    x-later: true
+    tags: [account]
+    operationId: askAccountDeletion
+    summary: Ask BRAC to delete my account
+    description: >-
+      Notes the request; a person or a job at BRAC carries it out. How long that may take, and
+      what stays without a name (sent corrections, for example), is BRAC's decision. Asking twice
+      keeps the first time.
+    parameters:
+      - $ref: '../openapi.yaml#/components/parameters/IdempotencyKey'
+    responses:
+      '202':
+        description: Noted.
+        content:
+          application/json:
+            schema: { $ref: '../schemas/account.yaml#/AccountDeletion' }
+            examples:
+              noted: { $ref: '../examples/account.yaml#/deletion-asked' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+  delete:
+    x-later: true
+    tags: [account]
+    operationId: withdrawAccountDeletion
+    summary: Take the request back
+    responses:
+      '204': { description: Taken back (or there was none). }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+session-cookies:
+  description: >-
+    Two cookies, always set and cleared together, both Secure, SameSite=Lax, Path=/. The session
+    (HttpOnly, name of your choice, best with the prefix __Host-) and the CSRF value the app reads
+    and sends back as X-CSRF-Token on every write (not HttpOnly, name in VITE_AUTH_CSRF_COOKIE).
+    The second one is also how the app knows, without a request, that a session exists.
+  schema: { type: string }

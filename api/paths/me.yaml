@@ -1,0 +1,131 @@
+me:
+  get:
+    tags: [me]
+    operationId: getMe
+    summary: The signed-in user, capabilities and preferences
+    description: >-
+      Fetched after sign-in, on window focus after 15 minutes and after any 403. A valid SSO
+      account with no directory access gets 403 account_not_permitted.
+    responses:
+      '200':
+        description: OK
+        headers:
+          ETag: { $ref: '../openapi.yaml#/components/headers/ETag' }
+          Cache-Control: { $ref: '../openapi.yaml#/components/headers/CacheControl' }
+        content:
+          application/json:
+            schema: { $ref: '../schemas/me.yaml#/Me' }
+            examples:
+              staff: { $ref: '../examples/me.yaml#/me-staff' }
+              moderator: { $ref: '../examples/me.yaml#/me-moderator' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403':
+        description: The account has no access to the directory.
+        content:
+          application/problem+json:
+            schema: { $ref: '../schemas/common.yaml#/Problem' }
+            examples:
+              account-not-permitted:
+                { $ref: '../examples/errors.yaml#/problem-account-not-permitted' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+me-prefs:
+  patch:
+    tags: [me]
+    operationId: updateMyPrefs
+    summary: Change preferences
+    description: Send only the keys that changed. The client also mirrors them to localStorage.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../schemas/me.yaml#/PrefsUpdate' }
+          examples:
+            english: { $ref: '../examples/me.yaml#/prefs-update-english' }
+            dark-theme: { $ref: '../examples/me.yaml#/prefs-update-theme' }
+    responses:
+      '200':
+        description: The full preferences after the change.
+        content:
+          application/json:
+            schema: { $ref: '../schemas/me.yaml#/Prefs' }
+            examples:
+              updated: { $ref: '../examples/me.yaml#/prefs-updated' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '422': { $ref: '../openapi.yaml#/components/responses/ValidationFailed' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+me-footprint:
+  get:
+    tags: [me]
+    operationId: getMyFootprint
+    summary: My footprint (districts I have marked visited)
+    description: Needs footprint.manage_own.
+    responses:
+      '200':
+        description: OK
+        headers:
+          ETag: { $ref: '../openapi.yaml#/components/headers/ETag' }
+          Cache-Control: { $ref: '../openapi.yaml#/components/headers/CacheControl' }
+        content:
+          application/json:
+            schema: { $ref: '../schemas/me.yaml#/Footprint' }
+            examples:
+              seven-districts: { $ref: '../examples/me.yaml#/footprint' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+me-footprint-district:
+  parameters:
+    - $ref: '../openapi.yaml#/components/parameters/DistrictIdPath'
+  put:
+    tags: [me]
+    operationId: markDistrictVisited
+    summary: Mark a district visited
+    description: >-
+      Idempotent. Carries the client's marked_at (the tap time, possibly from the offline
+      outbox); last write wins by marked_at, so an older replay never overrides a newer undo.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../schemas/me.yaml#/FootprintMark' }
+          examples:
+            mark: { $ref: '../examples/me.yaml#/footprint-mark' }
+    responses:
+      '200':
+        description: The stored visit.
+        content:
+          application/json:
+            schema: { $ref: '../schemas/me.yaml#/FootprintVisit' }
+            examples:
+              visit: { $ref: '../examples/me.yaml#/footprint-visit' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '404': { $ref: '../openapi.yaml#/components/responses/NotFound' }
+      '422': { $ref: '../openapi.yaml#/components/responses/ValidationFailed' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+  delete:
+    tags: [me]
+    operationId: unmarkDistrictVisited
+    summary: Undo "visited"
+    description: >-
+      Idempotent (204 also when not visited). marked_at is the client's time of the undo; the
+      server ignores it if a newer mark exists.
+    parameters:
+      - name: marked_at
+        in: query
+        required: true
+        schema: { $ref: '../schemas/common.yaml#/DateTime' }
+    responses:
+      '204': { description: Removed (or was not there). }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '404': { $ref: '../openapi.yaml#/components/responses/NotFound' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }

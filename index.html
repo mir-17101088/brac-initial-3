@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0d070d" />
+    <title>জেলা ডিরেক্টরি</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ec008c'/%3E%3Cpath d='M16 26s8-7 8-13a8 8 0 0 0-16 0c0 6 8 13 8 13z' fill='%23fff'/%3E%3Ccircle cx='16' cy='13' r='3' fill='%23ec008c'/%3E%3C/svg%3E"
+    />
+    <!-- Theme and data-saver state before first paint. The only inline script (CSP: allow it by
+         hash). ES5 only: it runs on Chrome 84. The default theme is set in lib/prefs/theme.ts too. -->
+    <script>
+      (function (d, w, n) {
+        var h = d.documentElement,
+          p = 'dark',
+          s = null,
+          q = /[?&]theme=(light|dark)/.exec(w.location.search),
+          dark,
+          c = n.connection || {},
+          lite,
+          ls = null,
+          m;
+        try {
+          s = JSON.parse(w.localStorage.getItem('bd.theme') || 'null');
+        } catch (e) {}
+        if (s && (s.p === 'light' || s.p === 'dark' || s.p === 'system')) p = s.p;
+        if (q) p = q[1];
+        dark =
+          p === 'dark' ||
+          (p === 'system' &&
+            !!(w.matchMedia && w.matchMedia('(prefers-color-scheme: dark)').matches));
+        h.setAttribute('data-theme', dark ? 'dark' : 'light');
+        h.setAttribute('data-theme-pref', p);
+        if (w.location.pathname === '/') h.setAttribute('data-home', '');
+        m = d.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', dark ? '#0d070d' : '#e9ecf1');
+        // bd.lite: '1' on, '0' switched off by the user, absent = the device signals.
+        try {
+          ls = w.localStorage.getItem('bd.lite');
+        } catch (e) {}
+        lite =
+          ls === '1' ||
+          (ls !== '0' &&
+            !!(
+              c.saveData === true ||
+              c.effectiveType === 'slow-2g' ||
+              c.effectiveType === '2g' ||
+              (n.deviceMemory && n.deviceMemory <= 1) ||
+              (n.hardwareConcurrency && n.hardwareConcurrency <= 2)
+            ));
+        if (lite) h.className += ' lite';
+        if (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches)
+          h.className += ' rm';
+      })(document, window, navigator);
+    </script>
+    <style>
+      /* First paint, before any script: photo, country, number, question, search and the first
+         kind of centre of the home page. The same colours as styles/tokens-atlas.css and the same places as the live
+         page (homeHeight and padFor in ui/atlas/AtlasProvider.tsx), so that the app takes over
+         without a jump. Other pages start with the ground and the country. */
+      html {
+        /* The height of the picture on home, in parts of whatever it is used in. */
+        --s: clamp(232px, min(140.7vw + 47px, 100% - 172px), 680px);
+        background: #0d070d;
+      }
+      html[data-theme='light'] {
+        background: #e9ecf1;
+      }
+      #boot {
+        --side: max(16px, 50% - 320px); /* on a tablet the page is 640 wide, in the middle */
+        --ink: #fbf1f6;
+        --soft: #c6b4bf;
+        --sel: #ffc35c;
+        --on: #573650;
+        --tint: #33202f;
+        --edge: #8f7289;
+        --shade:
+          linear-gradient(
+            to bottom,
+            rgba(13, 7, 13, 0.48),
+            rgba(13, 7, 13, 0.36) 40px,
+            rgba(13, 7, 13, 0) 112px
+          ),
+          linear-gradient(
+            to bottom,
+            rgba(13, 7, 13, 0.12) 38%,
+            rgba(13, 7, 13, 0.56) 53%,
+            rgba(13, 7, 13, 0.6)
+          );
+        --words: rgba(13, 7, 13, 0.62);
+        --veil: rgba(13, 7, 13, 0.72);
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: -1;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        color: #fbf1f6;
+        /* Not the short `font`: the build would write 84% into it, and browsers refuse that. */
+        font-family: 'Anek Bangla', 'Noto Sans Bengali', sans-serif;
+        font-size: 32px;
+        font-weight: 600;
+        font-stretch: 84%;
+        line-height: 40px;
+      }
+      #boot > * {
+        position: absolute;
+        box-sizing: border-box;
+        margin: 0;
+      }
+      #boot .photo {
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: calc(var(--s) + 112px);
+      }
+      html[data-home] #boot .photo {
+        background: url('/photos/hero_82-600.webp') center / cover;
+      }
+      #boot .deep {
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: calc(1.6 * (var(--s) + 112px));
+      }
+      html[data-home] #boot .deep {
+        background:
+          var(--shade),
+          url('/photos/hero_82-mist.webp') center / cover;
+      }
+      /* The country leaves this page and stays until the live map has drawn itself over it
+         (AtlasProvider.tsx), so its rules do not depend on #boot. */
+      .boot-land {
+        position: absolute;
+        top: 60px;
+        right: 16px;
+        width: calc(100% - 32px);
+        height: calc(var(--s) - 92px);
+        opacity: 0.74;
+        fill: #1b111b;
+        stroke: #4a3045;
+        stroke-width: 5;
+        transition: opacity 0.3s 0.1s;
+      }
+      .boot-land.gone {
+        opacity: 0;
+      }
+      #boot .words {
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: calc(var(--s) + 112px);
+        background:
+          radial-gradient(240px 120px at 72% 112px, var(--words) 20%, transparent),
+          radial-gradient(290px 110px at 80px calc(100% - 164px), var(--words) 30%, transparent);
+      }
+      #boot .mist {
+        top: calc(var(--s) - 72px);
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: linear-gradient(to bottom, transparent, rgba(13, 7, 13, 0.5) 144px, #0d070d);
+      }
+      #boot p,
+      #boot h1 {
+        color: #fbf1f6;
+        font-weight: inherit;
+        font-size: inherit;
+        text-shadow: 0 1px 8px rgba(13, 7, 13, 0.56);
+      }
+      #boot h1 {
+        bottom: calc(100% - var(--s) + 36px);
+        left: var(--side);
+        line-height: 40px; /* the app's own styles for h1 reach in here too */
+      }
+      #boot p {
+        top: 60px;
+        left: 50%;
+        font-weight: 400;
+        font-size: 16px;
+        font-stretch: 94%;
+        line-height: 20px;
+      }
+      #boot b {
+        display: block;
+        font-weight: 600;
+        font-size: 64px;
+        font-stretch: 84%;
+        line-height: 56px;
+      }
+      #boot .logo {
+        top: 16px;
+        left: 16px;
+        width: 72px;
+        height: 24px;
+        fill: #fbf1f6;
+      }
+      #boot .bar {
+        right: 12px;
+        bottom: 8px;
+        left: 12px;
+        max-width: 420px;
+        height: 60px;
+        margin: 0 auto;
+        padding: 0 4px;
+        display: flex;
+        background: rgba(51, 32, 47, 0.94);
+        border: 1px solid rgba(255, 236, 248, 0.11);
+        border-radius: 22px;
+      }
+      #boot .search {
+        left: var(--side);
+        width: calc(100% - 2 * var(--side));
+        color: #fbf1f6;
+        background:
+          linear-gradient(rgba(255, 236, 248, 0.05), transparent 96px), rgba(74, 53, 69, 0.46);
+        border: 1px solid rgba(255, 236, 248, 0.11);
+        border-radius: 16px;
+      }
+      #boot .search {
+        top: calc(var(--s) - 24px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 64px;
+        padding: 0 7px 0 16px;
+        color: #dccbd6;
+        font-weight: 400;
+        font-size: 18px;
+        font-stretch: 94%;
+        line-height: 28px;
+        border-color: #8f7289;
+      }
+      #boot .search svg {
+        box-sizing: border-box;
+        width: 48px;
+        height: 48px;
+        padding: 12px;
+        color: #ffffff;
+        background: #d2007c;
+        border-radius: 8px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+      }
+      #boot .kinds {
+        top: calc(var(--s) + 48px);
+        left: var(--side);
+        height: 48px;
+        padding: 13px 16px;
+        font-size: 14px;
+        font-stretch: 94%;
+        line-height: 20px;
+        background: var(--on);
+        border: 1px solid var(--sel);
+        border-radius: 8px;
+      }
+      html[data-theme='light'] #boot {
+        --ink: #2a1427;
+        --soft: #69525f;
+        --sel: #9a5200;
+        --on: #ffefd2;
+        --tint: #f6e7f0;
+        --edge: #857080;
+        --shade: linear-gradient(
+          to bottom,
+          rgba(24, 12, 26, 0.5),
+          rgba(24, 12, 26, 0.42) 40px,
+          rgba(24, 12, 26, 0) 112px
+        );
+        --words: rgba(24, 12, 26, 0.62);
+        --veil: rgba(233, 236, 241, 0.86);
+      }
+      html[data-theme='light'] .boot-land {
+        fill: #f8f6fa;
+        stroke: #a9b7c6;
+      }
+      html[data-theme='light'] #boot .mist {
+        background: linear-gradient(
+          to bottom,
+          rgba(233, 236, 241, 0),
+          rgba(233, 236, 241, 0.78) 144px,
+          #e9ecf1
+        );
+      }
+      html[data-theme='light'] #boot .kinds {
+        color: #2a1427;
+      }
+      html[data-theme='light'] #boot .search {
+        color: #46303f;
+        background: rgba(255, 255, 255, 0.94);
+        border-color: #857080;
+      }
+      html[data-theme='light'] #boot .search svg {
+        background: #c80074;
+      }
+      #boot span {
+        flex: 1;
+        color: var(--soft);
+        font-weight: 400;
+        font-size: 14px;
+        font-stretch: 82%;
+        line-height: 20px;
+        text-align: center;
+      }
+      #boot span svg {
+        display: block;
+        box-sizing: border-box;
+        width: 48px;
+        height: 32px;
+        margin: 4px auto 0;
+        padding: 4px 12px;
+        border-radius: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #boot span .ring {
+        padding: 0 8px;
+        color: var(--ink);
+      }
+      html[data-home] #boot span:first-child {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      html[data-home] #boot span:first-child svg {
+        color: var(--sel);
+        background: var(--on);
+      }
+      html[data-theme='light'] #boot .bar {
+        background: rgba(253, 252, 254, 0.97);
+        border-color: rgba(42, 20, 39, 0.1);
+      }
+      html:not([data-home]) #boot .logo,
+      html:not([data-home]) #boot .words,
+      html:not([data-home]) #boot p,
+      html:not([data-home]) #boot h1,
+      html:not([data-home]) #boot .search,
+      html:not([data-home]) #boot .kinds {
+        display: none;
+      }
+      @media (max-width: 340px) {
+        #boot {
+          --side: 12px;
+        }
+        #boot .bar {
+          right: 8px;
+          left: 8px;
+        }
+      }
+      @media (max-width: 340px), (max-width: 1023px) and (max-height: 640px) {
+        #boot h1 {
+          font-size: 24px;
+          line-height: 32px;
+        }
+        #boot p {
+          font-size: 14px;
+        }
+        #boot b {
+          font-size: 48px;
+          line-height: 40px;
+        }
+      }
+      @media (min-width: 1024px) {
+        #boot p,
+        #boot h1,
+        #boot .bar,
+        #boot .logo,
+        #boot .words,
+        #boot .search,
+        #boot .kinds {
+          display: none;
+        }
+        /* The blurred copy lies under the column with the page. */
+        #boot .photo {
+          height: 100%;
+        }
+        html[data-home] #boot .deep {
+          height: 100%;
+          background: url('/photos/hero_82-soft.webp') center / cover;
+          -webkit-mask-image: linear-gradient(
+            to right,
+            #000 clamp(400px, 34vw, 560px),
+            transparent 56%
+          );
+        }
+        #boot .mist,
+        html[data-theme='light'] #boot .mist {
+          top: 0;
+          background: none;
+        }
+        html[data-home] #boot .mist {
+          background:
+            linear-gradient(to right, var(--veil) 60%, transparent) 0 0 /
+              calc(clamp(440px, 36vw, 600px) + 240px) 100% no-repeat,
+            var(--shade);
+        }
+        .boot-land {
+          top: 88px;
+          right: 32px;
+          width: 58%;
+          height: calc(100% - 120px);
+        }
+      }
+    </style>
+    <link rel="preload" href="/fonts/anek-bangla.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <div id="boot" aria-hidden="true">
+      <div class="photo"></div>
+      <div class="deep"></div>
+      <div class="words"></div>
+      <svg class="boot-land" viewBox="10 10 980 1379">
+        <path
+          d="M10 468l38 46 18 6 11 13 6 3 16-3 20 10 6 11 3-8 12 5 14-2 8 8 3 31-10 6 1 6 5-1 0 23 6-2 1 4-5 2-1 14-7 2-8 9-16 0-2 4 5 8-7 10 3 1-1 22-4 6 8 3-3 7 12 0 3 11 20 17 11-3-2 11-5 0-3 10 2 8-6 4 2 9-10 2 5 11 16 8 5-7 2 4 16 0 8 6 8-2 0 5-9 4-4 10-10 7 3 15-3 7-5-1 4 3-1 12 6-2 4 17 8 1 4 7-2 10-10 9 11 15-7 10 6 8-7 12 8 2 7 19 0 8-5 6 4 4-1 14 6 5-4 5 16 20 2 13-9 10 9 20-2 18 6 11 0 14 10 5 9-8 8 26-4 14 17-7-3-4 0-35 12 14 5-1 1 11 7 6 16-15-4-13 4-14 7-1 1-4-7-24 8-1-1 5 4 5 4-9 4 1-5 16 2 24-4 7 6 23 9 0-4-9 4-4 7 5 13-4-13-20 6-1 1 7 8 1 8-5 5 0 1 5 13-4 2 8 3-9-5-3 8-10-4-25-8-8 5-1 8-10 0-21 6 14-2 15 8 25 9 1-1-17 6 10 11 1 1-10 4-3-1 14-10 7-1 14 12 6 7 10 9 3 15-2 24-57 4 0-5 16 25-25 15-25 15-16 2 5 9-4-3-8-6 3 6-10 1-24-7-6-5-16 9 12 4 0 1-12 4 3-3 38 4 21-8 17-2-10-7 0-6 16-18 27-9 2-17 15-10 21 1 7 9 0 11-9 5 3 4-3 29-38 1 7-9 8-13 25-13 11 10-4 0 7 5 2 8-15 7-1 5-12 5 6-1 5 14-10 2-15 8-4 15-22 9-40-2-15 6-1-3 8 7-1-3 10 6-20-8-4 1-7-19-19-4-20-9-9-12-24 1-8 3 1 4 16 11 12 5-8-16-15-4-13-17-16 1-12-8-10 4-7 4 6 3-1-3-6 6 2-8-30-10 2 18-21-26-18-3-6 8-5 14 15 9 3-9-16-1-6 4-2 4 13 4-1 4 9-5 14 4 46-4 21 2 11 5-1-2-7 7-2-3 7 12 5 9 11 11 29 44 31 18 25 13-5 3-15 17-20-7-16 5-10 7-6 14 0 0-5 6 6 9-1 1 7 23 16 27 33 9 22 6 32 7 11 4-1 22 85-17 49 7 1-5 4 3 15-5 5 11 11 6 1 1-5 9-1 2-14 3-1-1 17-8 9 20 34 0 26 28 37 26 56 8 8-5-26-12-23 0-28-12-10-1-9-5-1 9-13-4-23 13-8 2-15 12 3 3-10 7-4 11 10 3 16 12 3 3-6 9-1 8 30 5 0 13-12-6-12-9-52-2-26 3-34 4-6-7-42-7-15 4-3 5 4 0-11-3-1-14-86 0-26-2-12-8-6-7-34-3 2-2-6-10-4 3-28-7-11-1-23 1-6 9-1-6-20 2-9-5-2-5-15-5-33-7-14 3-13-3-5-7 1-5 15-2-11-10-9-21 22-13-6-4-15-5 0 0 9-4 2 6 50-27 19-10-1-1 13-8 5 17 51-11 5 1 6-14 12-15 3-5 5-4-6-9 0-8-36-5-3 2-10-4 0-6-15-10-6 1 6-6 7 0 17 6 21-9-2-5-7-9-43 3-3-6-5 6-8-4 2-4-6-6-26-9-6 0-7-9-11-1-14 9 2 0-9-9 0-2-5 4-9 6-1 4 4 2-3 1-14 5-6-5-13 3-7 6 0 0-10 7-6 15 3 4-14-4-15 45 8 1-5 8-2 5-28 7 15 14 4-1-23 14 7 5-3 0 8 6 3 3 9 4-1 7-29-3-16 6-4 8 7-3-12 3-3 22 3 5-2 3-9 6 1-1-25 14 6 4-36 10-18-4-21-7-4-1-13 14-2 17 13 23-5-1-16-5 0-1-6-9 0 2-14-17-5 0-5-25-5-7-9-3 3-16-13-9-2-66 3-1 6-8-3-14 8-7-5 1-6-28 9-13-9-16 0-14-8-41 2-43 9-16-5-11 6-9-1-12-6-1 3-29 1-12 6-23-12-45-7-28-13-3-6-27 3-4-20 13-59-11-23 3-6-5-14 14-30-8 0 4-9-10-6-2-7-5-1 3-3-1-7-7-6-4-11-11 0-3-10 3-4-12-2 1 7-8 9-1 7 5 4-5 3 7-1 3 9-14 10-1 12-6 0-1-8-22-1-2-8-7 8-9 0-13-9-1-4-5 0 2-6-8-7-16-4-3-23-8-11 8-5-8-6-3-15-20-6-7-8-10 18 8 6 1 5-7 1 0 9-12 3 2 10-6 0-6-6 1-8-5-4-7 1-2-11-12 2-2-8 4-2-16-11-1-9-6 0-1 5-5-2-2-6-6 1-2-7-6-1-1-6-11-2-5-20-7 9-9 26 4 8 4-8 23 6 8 22-8 4-8-3-1 6-18 11 0 16-16 8-6-1-15 10-4 12 6 7-2 10-7 2-5 16-6 5 5 17-3 5 10 13 8-6 5 3 12-5 1 7 19 12 9 13 10 3-1 13 11 4 0 8 9 9 14 0 8 4 0 4 10 1 4-6 11 1 0-5 8-1 7 11-4 13 4 11 17 14 19 5-11 8 1 9-9 10-16-9-9 9-13-3-5-5-21 1-9 6-15-8-12 3 4 9-4 7 1 22-11 21-11 1-4 5 5 5-4 5-13-3-8-17-19 6 5 19-10 8-2 8-7 2-2 12zM699 911l-3 10 10 13 15-4 1-14-14-6zM813 1133l3 1 10-30-6-10-5 5zM726 959l13 27 8 2 9-4-4-25-19-20-5 2zM712 997l8 2 9-8-6-4zM689 962l7 9 10-1 8-13-1-15-4-2-8 4zM682 975l5 1 4 8 1-8-5-8zM612 1059l1 6 8-5 15-28 2-12 3 2 4-5 2 6 2-8-5-1 0-12-7 3-5-5-4 25zM642 993l5-11-2-7-18-4-4 5 7 18zM653 987l-2 42-19 30 0 8-4 1 2 3 14-2 4-10 18-11 11-23-7-29zM604 949l12 26 4-6-4-2 1-5 18 4 0-5-8-7-19-8zM607 1042l11-20 6-1 1-8-5 1 3-15zM590 1107l8 1 5-6-8-5zM592 1096l8-10 6 8 2-14-7-1zM577 1106l6 1 2-13-4 3zM225 1096l6 16-4 13 12 13 8 2 1-7-14-13 2-10-6-14z"
+        />
+      </svg>
+      <div class="mist"></div>
+      <svg class="logo" viewBox="0 0 235.230 78.141">
+        <path
+          d="M23.598 39.059C23.598 47.605 30.52 54.543 39.066 54.531C18.297 54.531 4.688 44.59 4.688 23.598L4.688 0C4.688 0 23.598 0 23.598 17.516ZM 23.598 39.059M39.078 23.598C30.531 23.598 23.598 30.523 23.605 39.07C23.605 18.301 33.547 4.688 54.539 4.688L78.137 4.688C78.137 4.688 78.137 23.598 60.625 23.598ZM 39.078 23.598M54.539 39.078C54.539 30.535 47.613 23.598 39.066 23.609C59.84 23.609 73.449 33.547 73.449 54.543L73.449 78.141C73.449 78.141 54.539 78.141 54.539 60.625ZM 54.539 39.078M39.059 54.543C47.602 54.543 54.539 47.617 54.531 39.07C54.531 59.84 44.59 73.449 23.598 73.449L0 73.449C0 73.449 0 54.543 17.512 54.543ZM 39.059 54.543M193.691 31.168C193.691 22.5 185.266 19.238 177.234 19.238C168.172 19.238 159.188 22.34 158.551 32.914L167.613 32.914C168.012 28.465 171.59 26.395 176.68 26.395C180.336 26.395 185.184 27.27 185.184 31.961C185.184 37.289 179.383 36.574 172.863 37.766C165.23 38.641 157.039 40.309 157.039 50.566C157.039 58.598 163.719 62.574 171.113 62.574C175.965 62.574 181.766 61.059 185.344 57.562C186.062 61.301 188.684 62.574 192.34 62.574C193.852 62.574 196.715 62.016 198.066 61.539C198.066 61.539 193.691 60.707 193.691 52.316ZM 184.629 47.625C184.629 53.348 178.426 55.414 174.453 55.414C171.27 55.414 166.102 54.223 166.102 50.168C166.102 45.398 169.602 43.965 173.5 43.332C177.473 42.617 181.848 42.695 184.629 40.867ZM 184.629 47.625M90.121 61.457L98.707 61.457L98.707 55.812L98.867 55.812C101.57 61.219 107.531 62.57 113.098 62.57C125.266 62.57 130.828 52.156 130.828 41.105C130.828 29.098 124.547 19.238 111.586 19.238C106.977 19.238 101.809 21.703 99.344 25.68L99.184 25.68L99.184 14.492C99.184 4.688 90.121 4.688 90.121 4.688ZM 121.766 40.945C121.766 48.102 118.664 55.414 110.395 55.414C103.082 55.414 98.867 49.215 98.867 40.945C98.867 32.199 102.762 26.395 110.395 26.395C117.871 26.395 121.766 33.473 121.766 40.945M133.684 61.457L142.746 61.457L142.746 41.898C142.746 32.836 147.676 27.824 153.879 27.824C155.152 27.824 156.504 28.066 157.773 28.223L157.773 19.477C156.977 19.398 156.422 19.238 154.355 19.238C148.789 19.238 143.383 23.93 142.352 28.305L142.191 28.305L142.191 20.352L133.684 20.352ZM 133.684 61.457M235.23 34.109C234.355 24.012 226.246 19.238 216.707 19.238C203.188 19.238 196.434 28.941 196.434 41.344C196.434 53.43 203.508 62.574 216.387 62.574C226.965 62.574 233.562 56.688 235.23 46.035L226.168 46.035C225.293 51.918 221.637 55.414 216.387 55.414C208.516 55.414 205.496 48.18 205.496 41.344C205.496 28.859 212.094 26.395 216.785 26.395C221.797 26.395 225.453 29.098 226.168 34.109ZM 235.23 34.109"
+        />
+      </svg>
+      <!-- The same total as GET /atlas (home-photo.test.ts compares it with the sample data). -->
+      <p><b>৪,০৮০</b>ব্র্যাক কেন্দ্র, ৬৪ জেলায়</p>
+      <h1>আজ কোথায় যাবেন?</h1>
+      <div class="search">
+        জেলা, কেন্দ্র বা কোড
+        <svg viewBox="0 0 24 24">
+          <path d="M17.500 11a6.500 6.500 0 1 1-13 0 6.500 6.500 0 0 1 13 0zM20 20l-4.200-4.200" />
+        </svg>
+      </div>
+      <div class="kinds">সব</div>
+      <div class="bar">
+        <span
+          ><svg viewBox="0 0 24 24">
+            <path
+              d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19zM9.5 20.5V14h5v6.5"
+            /></svg
+          >হোম</span
+        >
+        <span
+          ><svg viewBox="0 0 24 24">
+            <path d="M9 4 3.5 6.5v13L9 17l6 3 5.500-2.500v-13L15 7zM9 4v13M15 7v13" /></svg
+          >মানচিত্র</span
+        >
+        <span
+          ><svg class="ring" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="13" stroke="none" fill="var(--tint)" />
+            <circle
+              cx="18"
+              cy="18"
+              r="16"
+              stroke="var(--edge)"
+              stroke-width="2.6"
+              stroke-dasharray="16.2 3.9"
+              opacity="0.55"
+              transform="rotate(-83 18 18)"
+            />
+            <path
+              d="M12 21s7-6.200 7-11.300A7 7 0 0 0 5 9.700C5 14.800 12 21 12 21zM10.100 8.200a1.950 1.950 0 1 1 2.900 1.700c-.7.4-1 .8-1 1.500M12 13.700h.01"
+              transform="translate(8.4 8.4) scale(0.8)"
+            /></svg
+          >খেলা</span
+        >
+        <span
+          ><svg viewBox="0 0 24 24">
+            <path
+              d="M8.300 18.500a2.300 2.300 0 1 1-4.600 0 2.300 2.300 0 0 1 4.600 0zM20.300 5.500a2.300 2.300 0 1 1-4.600 0 2.300 2.300 0 0 1 4.600 0zM8.300 18.500H15a3.250 3.250 0 0 0 0-6.500H9a3.250 3.250 0 0 1 0-6.500h6.700"
+            /></svg
+          >পথ</span
+        >
+        <span
+          ><svg viewBox="0 0 24 24">
+            <path
+              d="M17.500 11a6.500 6.500 0 1 1-13 0 6.500 6.500 0 0 1 13 0zM20 20l-4.200-4.200"
+            /></svg
+          >খুঁজুন</span
+        >
+      </div>
+    </div>
+    <div id="root"></div>
+    <noscript
+      >এই অ্যাপ চালাতে জাভাস্ক্রিপ্ট লাগে। ব্রাউজারের সেটিংসে জাভাস্ক্রিপ্ট চালু করুন।</noscript
+    >
+    <script type="module" src="/src/app/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,78 @@
+# The outlines of a district close up, built by data-pipeline/geo. The server hands the files out as
+# they are and replaces them when the borders change. They are drawn already: SVG paths in the file's
+# own units. `projection` places a latitude and longitude on them: x = k * X + tx, y = k * Y + ty,
+# where X, Y is Web Mercator on the unit square.
+
+GeoPath:
+  description: SVG path data in the file's view_box units (M, l and z commands today).
+  type: string
+  minLength: 1
+  maxLength: 100000
+  pattern: '^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE+-]+$'
+GeoXY:
+  description: A point [x, y] in view_box units.
+  type: array
+  minItems: 2
+  maxItems: 2
+  items: { type: number }
+Projection:
+  type: object
+  additionalProperties: false
+  required: [type, k, tx, ty]
+  properties:
+    type: { type: string, const: web-mercator-unit }
+    k: { type: number, exclusiveMinimum: 0 }
+    tx: { type: number }
+    ty: { type: number }
+ViewBox:
+  description: '[min-x, min-y, width, height] for the <svg viewBox>.'
+  type: array
+  minItems: 4
+  maxItems: 4
+  items: { type: number }
+FileVersion:
+  description: File format version; a new version is a breaking change.
+  type: integer
+  const: 1
+Tolerance:
+  description: Simplification interval used for this file, in metres (the finest that fits 30 KB gz).
+  type: number
+  minimum: 0
+
+GeoDistrict:
+  description: >-
+    One district's map (at most 30 KB zipped): its outline, its upazilas with label points, and the
+    neighbouring districts inside the view (`context`, drawn muted).
+  type: object
+  additionalProperties: false
+  required: [v, level, district_id, tolerance_m, projection, view_box, outline, upazilas, context]
+  properties:
+    v: { $ref: '#/FileVersion' }
+    level: { type: string, const: district }
+    district_id: { $ref: './common.yaml#/DistrictId' }
+    tolerance_m: { $ref: '#/Tolerance' }
+    projection: { $ref: '#/Projection' }
+    view_box: { $ref: '#/ViewBox' }
+    outline: { $ref: '#/GeoPath' }
+    upazilas:
+      type: array
+      maxItems: 80
+      items:
+        type: object
+        additionalProperties: false
+        required: [id, d, label]
+        properties:
+          id: { $ref: './common.yaml#/UpazilaId' }
+          d: { $ref: '#/GeoPath' }
+          label: { $ref: '#/GeoXY' }
+    context:
+      type: array
+      maxItems: 20
+      items:
+        type: object
+        additionalProperties: false
+        required: [id, d, label]
+        properties:
+          id: { $ref: './common.yaml#/DistrictId' }
+          d: { $ref: '#/GeoPath' }
+          label: { $ref: '#/GeoXY' }

@@ -1,0 +1,73 @@
+# Files on their way in: the photos of a story, the file of a report.
+
+uploads:
+  post:
+    tags: [contribute]
+    operationId: createUpload
+    summary: Request an upload slot
+    description: >-
+      Needs submission.create. The app then sends the bytes to `upload.url`, without its sign-in,
+      and calls POST /uploads/{file_id}/complete.
+    parameters:
+      - $ref: '../openapi.yaml#/components/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../schemas/uploads.yaml#/CreateUploadRequest' }
+          examples:
+            photo: { $ref: '../examples/uploads.yaml#/upload-request' }
+    responses:
+      '201':
+        description: Slot created.
+        content:
+          application/json:
+            schema: { $ref: '../schemas/uploads.yaml#/UploadSlot' }
+            examples:
+              presigned-put: { $ref: '../examples/uploads.yaml#/upload-slot' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '413': { $ref: '../openapi.yaml#/components/responses/PayloadTooLarge' }
+      '415': { $ref: '../openapi.yaml#/components/responses/UnsupportedMediaType' }
+      '422': { $ref: '../openapi.yaml#/components/responses/ValidationFailed' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+upload-complete:
+  parameters:
+    - name: file_id
+      in: path
+      required: true
+      schema: { $ref: '../schemas/common.yaml#/Id' }
+  post:
+    tags: [contribute]
+    operationId: completeUpload
+    summary: Confirm an upload
+    description: >-
+      The server checks type (magic bytes) and size, scans, strips metadata and stores the
+      file. 410 if the slot expired.
+    parameters:
+      - $ref: '../openapi.yaml#/components/parameters/IdempotencyKey'
+    responses:
+      '200':
+        description: Confirmed.
+        content:
+          application/json:
+            schema: { $ref: '../schemas/uploads.yaml#/UploadedFile' }
+            examples:
+              ready: { $ref: '../examples/uploads.yaml#/uploaded-file' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '404': { $ref: '../openapi.yaml#/components/responses/NotFound' }
+      '410': { $ref: '../openapi.yaml#/components/responses/Gone' }
+      '413': { $ref: '../openapi.yaml#/components/responses/PayloadTooLarge' }
+      '415': { $ref: '../openapi.yaml#/components/responses/UnsupportedMediaType' }
+      '422':
+        description: The file failed the scan or does not match its declared type or size.
+        content:
+          application/problem+json:
+            schema: { $ref: '../schemas/common.yaml#/Problem' }
+            examples:
+              rejected: { $ref: '../examples/errors.yaml#/problem-upload-rejected' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }

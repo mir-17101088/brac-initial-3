@@ -1,0 +1,90 @@
+# The people are made up (example.org). Who holds which right is a proposal: api/capabilities.yaml.
+
+me-staff:
+  summary: A colleague
+  value:
+    user:
+      id: usr_staff_demo
+      name: নমুনা কর্মী
+      pin: '100245'
+      designation: শাখা ব্যবস্থাপক
+      programme: মাইক্রোফাইন্যান্স
+      email: sample.staff@example.org
+      posting_district_id: '82'
+    capabilities:
+      - content.read
+      - footprint.manage_own
+      - submission.create
+      - submission.read_own
+    prefs:
+      lang: bn
+      theme: system
+      data_saver: false
+      footprint_visibility: private
+      email_notifications: true
+
+me-moderator:
+  summary: Somebody who also reviews what colleagues send (later)
+  value:
+    user:
+      id: usr_moderator_demo
+      name: Sample Moderator
+      pin: '100402'
+      designation: Content lead
+      programme: Communications
+      email: sample.moderator@example.org
+      posting_district_id: null
+    capabilities:
+      - content.read
+      - footprint.manage_own
+      - submission.create
+      - submission.read_own
+      - review.read:*
+      - review.decide:*
+    prefs:
+      lang: en
+      theme: light
+      data_saver: false
+      footprint_visibility: private
+      email_notifications: false
+
+prefs-update-english:
+  summary: Switch to English
+  value:
+    lang: en
+
+prefs-update-theme:
+  summary: Switch to the dark theme
+  value:
+    theme: dark
+
+prefs-updated:
+  summary: Preferences after the change
+  value:
+    lang: en
+    theme: system
+    data_saver: false
+    footprint_visibility: private
+    email_notifications: true
+
+footprint:
+  summary: Seven districts marked visited (most recent first)
+  value:
+    visibility: private
+    count: 7
+    visits:
+      - { district_id: '82', marked_at: '2026-10-18T10:12:00+06:00', source: self }
+      - { district_id: '29', marked_at: '2026-09-02T16:40:00+06:00', source: self }
+      - { district_id: '26', marked_at: '2026-08-11T09:05:00+06:00', source: self }
+      - { district_id: '56', marked_at: '2026-06-23T12:30:00+06:00', source: self }
+      - { district_id: '76', marked_at: '2026-05-14T08:15:00+06:00', source: self }
+      - { district_id: '50', marked_at: '2026-03-30T15:00:00+06:00', source: self }
+      - { district_id: '55', marked_at: '2026-01-19T11:45:00+06:00', source: self }
+
+footprint-mark:
+  summary: Mark visited, with the time of the tap
+  value: { marked_at: '2026-10-20T14:05:00+06:00' }
+
+footprint-visit:
+  summary: The stored visit
+  value: { district_id: '82', marked_at: '2026-10-20T14:05:00+06:00', source: self }

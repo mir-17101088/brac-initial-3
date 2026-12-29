@@ -1,0 +1,47 @@
+.people {
+  display: block;
+  width: 100%;
+  color: var(--edge);
+  overflow: visible;
+}
+
+.dim {
+  opacity: 0.56;
+}
+
+.people .cut {
+  fill: none;
+  stroke: var(--ground);
+  stroke-width: 2;
+}
+
+.people .face {
+  fill: var(--ground);
+}
+
+.people .line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* The light comes on once the row is in view. */
+.on {
+  color: var(--map-light);
+  opacity: 0;
+}
+
+.seen .on,
+:global(.rm) .on,
+:global(.lite) .on {
+  opacity: 1;
+}
+
+.seen .on {
+  transition: opacity 0.9s var(--out);
+}
+
+:global(.lite) .seen .on {
+  transition: none;
+}

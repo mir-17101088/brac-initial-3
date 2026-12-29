@@ -1,0 +1,225 @@
+[
+  {
+    "id": "home-top",
+    "page": "/",
+    "shows": "the large picture behind the first screen of home: land, river or sky, nothing small in it",
+    "min": "1600 x 1200",
+    "large": true
+  },
+  {
+    "id": "home-brac",
+    "page": "/",
+    "shows": "BRAC staff with people in a village or neighbourhood",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-founder",
+    "page": "/brac",
+    "shows": "Sir Fazle Hasan Abed",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-ultra-poor-graduation",
+    "page": "/brac/ultra-poor-graduation",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-integrated-development",
+    "page": "/brac/integrated-development",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-urban-development",
+    "page": "/brac/urban-development",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-microfinance",
+    "page": "/brac/microfinance",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-health",
+    "page": "/brac/health",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-wash",
+    "page": "/brac/wash",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-education",
+    "page": "/brac/education",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-early-childhood",
+    "page": "/brac/early-childhood",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-youth",
+    "page": "/brac/youth",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-skills",
+    "page": "/brac/skills",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-migration",
+    "page": "/brac/migration",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-road-safety",
+    "page": "/brac/road-safety",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-gender-justice",
+    "page": "/brac/gender-justice",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-safer-workplaces",
+    "page": "/brac/safer-workplaces",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-legal",
+    "page": "/brac/legal",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-climate",
+    "page": "/brac/climate",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-disaster",
+    "page": "/brac/disaster",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-rohingya",
+    "page": "/brac/rohingya",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-local-partners-fund",
+    "page": "/brac/local-partners-fund",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-disability-inclusion",
+    "page": "/brac/disability-inclusion",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-social-innovation",
+    "page": "/brac/social-innovation",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-advocacy",
+    "page": "/brac/advocacy",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-aarong",
+    "page": "/brac/aarong",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-aarong-dairy",
+    "page": "/brac/aarong-dairy",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-seed-agro",
+    "page": "/brac/seed-agro",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-fisheries",
+    "page": "/brac/fisheries",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-artificial-insemination",
+    "page": "/brac/artificial-insemination",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-nursery",
+    "page": "/brac/nursery",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-sericulture",
+    "page": "/brac/sericulture",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-handmade-paper",
+    "page": "/brac/handmade-paper",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-printing-pack",
+    "page": "/brac/printing-pack",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-healthcare",
+    "page": "/brac/healthcare",
+    "shows": "the work itself, with the people who do it or use it",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-ayesha-abed-foundation",
+    "page": "/brac/ayesha-abed-foundation",
+    "shows": "women at work in a centre of the Ayesha Abed Foundation",
+    "min": "1200 x 800"
+  },
+  {
+    "id": "brac-bank-2001",
+    "page": "/brac/bank-2001",
+    "shows": "a BRAC Bank branch with customers",
+    "min": "1200 x 800"
+  }
+]

@@ -1,0 +1,7 @@
+# BRAC's originals stay out of the repo: photos are large, and its centre lists hold private numbers.
+photos/**
+!photos/credits.csv
+centres/
+from-brac.xlsx
+*.before.xlsx
+~$*

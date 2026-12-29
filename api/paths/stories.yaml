@@ -1,0 +1,42 @@
+my-stories:
+  get:
+    tags: [contribute]
+    operationId: listMyStories
+    summary: Stories I have sent, with their state
+    description: Needs submission.read_own.
+    responses:
+      '200':
+        description: OK
+        headers:
+          ETag: { $ref: '../openapi.yaml#/components/headers/ETag' }
+          Cache-Control: { $ref: '../openapi.yaml#/components/headers/CacheControl' }
+        content:
+          application/json:
+            schema: { $ref: '../schemas/stories.yaml#/SentStoryList' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+  post:
+    tags: [contribute]
+    operationId: sendStory
+    summary: Send a story; it waits until somebody at BRAC has read it
+    description: Needs submission.create.
+    parameters:
+      - $ref: '../openapi.yaml#/components/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../schemas/stories.yaml#/StoryCreate' }
+    responses:
+      '201':
+        description: Waiting.
+        content:
+          application/json:
+            schema: { $ref: '../schemas/stories.yaml#/SentStory' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '422': { $ref: '../openapi.yaml#/components/responses/ValidationFailed' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }

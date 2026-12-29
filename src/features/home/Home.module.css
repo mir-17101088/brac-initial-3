@@ -1,0 +1,405 @@
+/* What index.html has already drawn stays put; only what comes with the data fades in. */
+div.home {
+  animation: none;
+}
+
+.pair {
+  animation: arrive 0.26s var(--out);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+.home h2 + ul,
+.home h2 + div {
+  margin-top: 8px;
+}
+
+/* ---- Over the photo: the words stand in the two empty corners of the country, the number north
+   of Sylhet and the question in the Bay (padFor and homeHeight in AtlasProvider.tsx) ---- */
+.hero,
+.total {
+  position: absolute;
+  color: var(--over);
+  text-shadow: 0 1px 8px rgba(13, 7, 13, 0.56);
+  pointer-events: none;
+}
+
+.hero {
+  bottom: 100%;
+  left: max(var(--side), calc(50% - 320px)); /* in line with the cards on a wide phone */
+  padding-bottom: 12px;
+}
+
+.home .total {
+  top: calc(84px - var(--stage, 60vh)); /* 60 from the top of the screen */
+  left: 50%;
+  width: calc(50% - var(--side));
+  margin: 0;
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.hero h1,
+.total :global(.num) {
+  color: inherit;
+}
+
+/* Tight, so that the words under the number stay clear of Sylhet on every phone. */
+.home .total :global(.num) {
+  line-height: 56px;
+}
+
+/* Another kind of centre: the new number comes up in its place. */
+.total {
+  animation: arrive 0.25s var(--out);
+}
+
+.later {
+  animation: arrive 0.25s 0.45s both;
+}
+
+/* The smallest phones: the country is smaller there, and so are its corners. */
+@media (max-width: 340px), (max-width: 1023px) and (max-height: 640px) {
+  div.home h1 {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .home .total {
+    font-size: 14px;
+  }
+
+  .home .total :global(.num) {
+    line-height: 40px;
+  }
+}
+
+/* The answer to the question above it, so the one magenta button is here. */
+.search {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 7px 0 16px;
+  color: var(--body);
+  border-color: var(--edge);
+}
+
+:global([data-theme='light']) .search {
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.search i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  color: var(--on-act);
+  background: var(--act);
+  border-radius: var(--r);
+}
+
+.hero + .search {
+  margin-top: 0;
+}
+
+/* ---- Kinds of centre: right under the search, still in the first screen (homeHeight in
+   AtlasProvider.tsx counts on these heights) ---- */
+.search + .kinds {
+  margin-top: 4px; /* the rail brings 4 of its own */
+}
+
+.kinds h2 + div {
+  margin-top: 0;
+}
+
+.kindText {
+  margin-top: 12px;
+}
+
+.kindText b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.kindText p + p {
+  margin-top: 8px;
+}
+
+.kindLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+/* ---- What BRAC is: on the open ground, in large type ---- */
+.home > .brac {
+  margin: 48px 0;
+}
+
+.brac h2 + p {
+  margin-top: 8px;
+}
+
+.brac svg + h2 {
+  margin-top: 16px;
+}
+
+.brac > svg {
+  margin-top: 32px;
+}
+
+.fields {
+  margin: 16px 0;
+}
+
+.fields a {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 56px;
+  border-bottom: 1px solid var(--line);
+}
+
+.fields b {
+  flex: 1;
+  color: var(--text);
+  font-weight: 600;
+  font-stretch: 90%;
+}
+
+.fields span {
+  font-stretch: 90%;
+  font-variant-numeric: tabular-nums;
+}
+
+.fields svg {
+  color: var(--soft);
+}
+
+.fields a:active b {
+  color: var(--sel);
+}
+
+.brac > :last-child {
+  margin-top: 16px;
+}
+
+.search:active {
+  background: var(--tint);
+}
+
+/* ---- Today's game ---- */
+.today {
+  min-height: 190px; /* the clue comes a moment later: nothing below it may move */
+}
+
+.today h2 + p {
+  margin: 8px 0 16px;
+}
+
+.today > :global(.small) {
+  margin-top: 8px;
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.more > * {
+  flex: 1 0 auto;
+}
+
+/* ---- My district ---- */
+.mine {
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  grid-gap: 16px;
+  align-items: center;
+}
+
+/* As high as the picture and the buttons that will stand here. */
+.waiting {
+  min-height: 224px;
+}
+
+.mine p {
+  margin-top: 4px;
+}
+
+.mineLinks {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, 1fr);
+  grid-gap: 8px;
+}
+
+.mineLinks a {
+  padding: 8px;
+}
+
+/* ---- Somewhere new ---- */
+.shuffle {
+  position: relative;
+  min-height: 176px;
+  padding-right: 160px;
+}
+
+.home .shuffle h2 {
+  font-size: 16px;
+  font-stretch: 94%;
+  line-height: 24px;
+}
+
+.home .shuffle .open {
+  font-size: 24px;
+  font-stretch: 84%;
+  line-height: 32px;
+}
+
+.shuffleText p {
+  margin-top: 8px;
+}
+
+.shuffleActs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.dealing,
+.dealt {
+  position: absolute;
+  top: 24px;
+  right: 16px;
+}
+
+.dealing path {
+  stroke: var(--edge);
+}
+
+.dealt svg {
+  animation: dealt 0.42s var(--out);
+}
+
+@keyframes dealt {
+  from {
+    transform: scale(1.18) rotate(-3deg);
+  }
+}
+
+/* ---- Ways into a district ---- */
+/* These only name what stands below them; the large titles are for today's game and my district. */
+.home .quiet {
+  font-size: 18px;
+  font-stretch: 90%;
+  line-height: 28px;
+}
+
+/* Photos need no glass under them: they run from edge to edge on the open ground. */
+.home > .bare {
+  margin: 32px 0;
+}
+
+.photos {
+  display: flex;
+  gap: 16px;
+  margin: 0 calc(var(--side) * -1);
+  padding: 0 var(--side) 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.photos::-webkit-scrollbar {
+  display: none;
+}
+
+.photos a {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+  text-align: center;
+}
+
+.photos svg {
+  margin-bottom: 8px;
+}
+
+.names {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-gap: 0 12px;
+  margin-top: 8px;
+}
+
+.names a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--text);
+  font-stretch: 88%;
+}
+
+.names a:active {
+  color: var(--sel);
+}
+
+.osm {
+  padding: 0 var(--side);
+}
+
+@media (max-width: 340px) {
+  .home .mine h2 {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .names {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .shuffle {
+    padding-right: 144px;
+  }
+
+  .shuffleActs > * {
+    padding-right: 8px;
+    padding-left: 8px;
+    white-space: nowrap;
+  }
+
+  .dealing,
+  .dealt {
+    right: 4px;
+  }
+
+  .mineLinks a {
+    gap: 4px;
+    padding: 8px 4px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero,
+  .home .total {
+    position: static;
+    width: auto;
+    padding: 0 0 8px;
+    color: var(--text);
+    text-shadow: none;
+  }
+
+  .hero + .search {
+    margin-top: 16px;
+  }
+}

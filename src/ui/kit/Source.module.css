@@ -1,0 +1,6 @@
+/* The padding makes the finger's target 44 px high; in a line of text it moves nothing. */
+.link {
+  padding: 12px 0;
+  text-decoration: underline;
+  text-decoration-color: var(--dock-line);
+}

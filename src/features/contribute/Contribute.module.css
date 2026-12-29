@@ -1,0 +1,81 @@
+.lead {
+  margin: 8px 0 16px;
+}
+
+.about {
+  margin-top: 16px;
+  color: var(--text);
+}
+
+.file {
+  margin-top: 16px;
+}
+
+.file p:first-child {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.file span {
+  min-width: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.who {
+  margin-top: 8px;
+}
+
+.error {
+  margin-top: 8px;
+  color: var(--err);
+  font-weight: 600;
+}
+
+.send {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 24px;
+  color: var(--on-act);
+  font-weight: 600;
+  font-size: 16px;
+  font-stretch: 90%;
+  background: var(--act);
+  border-radius: var(--r);
+}
+
+.send:active {
+  transform: translateY(1px);
+}
+
+.done {
+  margin-top: 16px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.sent li {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.sent p {
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sent small {
+  display: block;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.sent b {
+  color: var(--body);
+  font-weight: 600;
+  font-size: 14px;
+}

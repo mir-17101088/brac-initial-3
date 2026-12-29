@@ -1,0 +1,21 @@
+admin-areas:
+  get:
+    tags: [areas]
+    operationId: getAdminAreas
+    summary: Divisions, districts and upazilas
+    description: >-
+      Names and codes that change only with an import. The app keeps the answer for a day.
+    responses:
+      '200':
+        description: OK
+        headers:
+          ETag: { $ref: '../openapi.yaml#/components/headers/ETag' }
+          Cache-Control: { $ref: '../openapi.yaml#/components/headers/CacheControl' }
+        content:
+          application/json:
+            schema: { $ref: '../schemas/areas.yaml#/AdminAreas' }
+            examples:
+              excerpt: { $ref: '../examples/areas.yaml#/admin-areas' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }

@@ -1,0 +1,1 @@
+What the signed-in person may do, from the rights in `GET /me` (`api/capabilities.yaml`): `can()`, `<Can>`, `useCan()` and a guard for addresses. Only this folder reads `me.capabilities`. No page asks yet: everybody who is signed in may do everything the app has.

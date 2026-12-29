@@ -1,0 +1,799 @@
+.district {
+  /* Groups differ in length; the browser must not hold on to the row below them. */
+  overflow-anchor: none;
+}
+
+.line {
+  margin-top: 16px;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+/* The tag stands beside the name; under it when a long name needs the row. */
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.draft {
+  padding: 4px 8px;
+  color: var(--body);
+  font-size: 14px;
+  line-height: 20px;
+  border: 1px dashed var(--edge);
+  border-radius: var(--r);
+}
+
+.onStage {
+  position: absolute;
+  right: var(--side);
+  bottom: 100%;
+  margin-bottom: 16px;
+}
+
+/* ---- What people come to do ---- */
+.actions {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-gap: 8px;
+  margin-top: 16px;
+}
+
+.actions > * {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 14px;
+  font-stretch: 84%;
+  line-height: 20px;
+  white-space: nowrap;
+  text-align: center;
+  background: var(--inset);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  transition: transform var(--t-press);
+}
+
+.actions > :active {
+  transform: translateY(1px);
+}
+
+.actions .first {
+  color: var(--on-act);
+  background: var(--act);
+  border-color: var(--act);
+}
+
+.actions .been {
+  color: var(--text);
+  background: var(--sel-bg);
+  border-color: var(--sel);
+}
+
+.been svg {
+  color: var(--sel);
+}
+
+/* ---- Five groups, all in view ---- */
+.groups {
+  position: sticky;
+  top: calc(var(--head) + 8px); /* below the fade of the header */
+  z-index: 2;
+  display: flex;
+  margin-top: 16px;
+  padding: 0 4px;
+  background: var(--dock); /* solid: text passes under it */
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r-panel);
+  box-shadow:
+    inset 0 1px 0 var(--glass-top),
+    0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+.groups button {
+  flex: 1 1 auto;
+  min-width: 44px;
+  min-height: 48px;
+  position: relative;
+  padding: 0 4px;
+  color: var(--body);
+  font-size: 14px;
+  font-stretch: 84%;
+  white-space: nowrap;
+  border-radius: var(--r);
+}
+
+/* A line, not a pill: the bar at the bottom changes the place, these change the page. */
+.groups [aria-current] {
+  color: var(--sel);
+  font-weight: 600;
+}
+
+.groups [aria-current]::after {
+  position: absolute;
+  right: 8px;
+  bottom: 0;
+  left: 8px;
+  height: 2px;
+  background: var(--sel);
+  content: '';
+}
+
+/* The photo rails reach the screen edge: a group that slides in must not widen the page. */
+.clip {
+  margin: 0 calc(var(--side) * -1);
+  padding: 0 var(--side) 32px;
+  overflow: hidden;
+}
+
+.group {
+  /* Tall enough for the name bar to reach the top of the screen. */
+  min-height: calc(60vh + 100px);
+  padding-top: 16px;
+  animation: group 0.24s var(--out);
+  /* A sideways flick changes the group; without this Chrome may also go Back. Rails still slide. */
+  touch-action: pan-y pinch-zoom;
+}
+
+@keyframes group {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* After a tap or a swipe the new group enters from its own side. */
+.fromRight {
+  animation-name: right;
+}
+
+.fromLeft {
+  animation-name: left;
+}
+
+@keyframes right {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+@keyframes left {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+/* The name of a card is quiet: the big things here are the district and its number. */
+.group h2,
+.group h3 {
+  font-size: 16px;
+  font-stretch: 90%;
+  line-height: 24px;
+}
+
+.group h3 {
+  margin-top: 24px;
+}
+
+.group h2 + h3,
+.group h3:first-child {
+  margin-top: 0;
+}
+
+/* The photo credit stands on the ground between two cards. */
+.group > section + p,
+.group > p + button {
+  margin-top: 16px;
+}
+
+.group p + .plate,
+.group h3 + p + .plate {
+  margin-top: 16px;
+}
+
+.group div + :global(.small) {
+  margin-top: 8px;
+}
+
+.group h2 + p,
+.group h3 + *,
+.group h2 + ul {
+  margin-top: 8px;
+}
+
+.group > section > a {
+  margin-top: 16px;
+}
+
+.prose {
+  max-width: 600px;
+}
+
+/* Three lines of a longer text (Chrome 84 knows only the prefixed form). */
+.short {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.flow + .intro {
+  margin-top: 16px;
+}
+
+.intro button {
+  margin-top: 8px;
+}
+
+.flow {
+  color: var(--text);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.rows p {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  color: var(--text);
+}
+
+.intro + .rows {
+  margin-top: 16px;
+}
+
+.rows + p {
+  margin-top: 16px;
+}
+
+.rows span + * {
+  flex: none;
+}
+
+.next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 64px;
+  color: var(--body);
+  text-align: left;
+}
+
+.next b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ---- BRAC here ---- */
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 16px;
+}
+
+.facts dt {
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.split {
+  margin: 16px 0;
+}
+
+.facts + :global(.small) {
+  margin-top: 16px;
+}
+
+.split p {
+  display: flex;
+  justify-content: space-between;
+}
+
+.split b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.split i {
+  display: block;
+  height: 8px;
+  margin-top: 4px;
+  overflow: hidden;
+  background: var(--edge);
+  border-radius: 4px;
+}
+
+.split i i {
+  margin: 0;
+  background: var(--text);
+  border-right: 3px solid var(--raise);
+  border-radius: 0;
+}
+
+.plate {
+  display: block;
+  width: 100%;
+  height: 256px;
+  background: var(--map-sea);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+
+.types a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
+}
+
+.types i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--map-light);
+  border-radius: 50%;
+}
+
+.types span {
+  flex: 1;
+}
+
+.types b {
+  font-weight: 600;
+}
+
+.types svg {
+  color: var(--soft);
+}
+
+.award b {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 16px;
+  font-stretch: 88%;
+  line-height: 24px;
+}
+
+/* ---- Risks ---- */
+.plate + :global(.small) {
+  margin-top: 8px;
+}
+
+.hazards button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 0;
+  color: var(--text);
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.hazards small {
+  display: block;
+  color: var(--soft);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.hazards [aria-pressed='true'] {
+  color: var(--sel);
+  font-weight: 600;
+}
+
+.level {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.level > span {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+}
+
+.level i {
+  width: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+}
+
+.level .full {
+  background: var(--text);
+  border-color: var(--text);
+}
+
+/* ---- Photo rails ---- */
+.rail,
+.places {
+  display: flex;
+  gap: 16px;
+  margin-right: calc(var(--side) * -1);
+  margin-left: calc(var(--side) * -1);
+  padding: 0 var(--side);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar,
+.places::-webkit-scrollbar {
+  display: none;
+}
+
+.rail > li {
+  flex: none;
+  width: 240px;
+}
+
+.places > li {
+  flex: none;
+  width: 208px;
+}
+
+.where {
+  display: block;
+  width: 208px;
+  height: 248px;
+  background: var(--map-sea);
+  border-radius: var(--r);
+}
+
+.plain li {
+  padding: 12px 0;
+}
+
+.plain b {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.plain small {
+  display: block;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.rail b,
+.places b,
+.food b {
+  display: block;
+  margin-top: 8px;
+  color: var(--text);
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.rail small,
+.places small {
+  display: block;
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.rail p,
+.places p {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.food + .food {
+  margin-top: 24px;
+}
+
+.calls + p {
+  margin-top: 8px;
+}
+
+.food figcaption p {
+  margin-top: 4px;
+}
+
+/* ---- Before you go ---- */
+.calls a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 64px;
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
+}
+
+.calls span {
+  flex: 1;
+}
+
+.phone {
+  font-weight: 600;
+  font-size: 16px;
+  font-stretch: 90%;
+}
+
+/* The button to press. Magenta is for the one number to call first. */
+.dial {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+}
+
+.calls .now {
+  color: var(--on-act);
+  background: var(--act);
+  border-color: var(--act);
+}
+
+.calls .short {
+  min-height: 72px;
+}
+
+.short b {
+  order: -1;
+}
+
+.ways > li {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.ways svg {
+  color: var(--soft);
+}
+
+.ways b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.ways ol {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 8px 0 4px;
+}
+
+.ways ol li {
+  position: relative;
+  padding-right: 32px;
+  color: var(--text);
+}
+
+.ways ol li:not(:last-child)::after {
+  position: absolute;
+  top: 12px;
+  right: 8px;
+  width: 16px;
+  border-top: 2px dotted var(--edge);
+  content: '';
+}
+
+/* ---- Mine ---- */
+.stamp {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.stamp > svg {
+  flex: none;
+}
+
+.kept {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.note {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+  resize: vertical;
+}
+
+.note + p {
+  margin-top: 8px;
+}
+
+.neighbours {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-gap: 16px 8px;
+}
+
+.neighbours a {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 14px;
+  font-stretch: 88%;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* ---- Content on its way ---- */
+/* Every upazila: name, bar, number. */
+.areas a {
+  display: grid;
+  grid-template-columns: minmax(0, 9em) 1fr 2em;
+  grid-gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  color: var(--text);
+  font-stretch: 90%;
+}
+
+.areas i {
+  height: 8px;
+  overflow: hidden;
+  background: var(--inset);
+  border-radius: 4px;
+}
+
+.areas i i {
+  display: block;
+  background: var(--soft);
+}
+
+.areas b {
+  font-weight: 600;
+  text-align: right;
+}
+
+.areas + p {
+  margin-top: 8px;
+}
+
+.know li,
+.told li {
+  padding: 4px 0;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.types + .know {
+  margin-top: 16px;
+}
+
+/* The source stands right behind its fact and is easier to hit than it looks. */
+.told a {
+  display: inline-block;
+  margin: -10px 0;
+  padding: 10px 0;
+  color: var(--soft);
+}
+
+.told small {
+  font-size: 14px;
+  border-bottom: 1px solid var(--edge);
+}
+
+/* What the map says: a word for the question, then the answer. */
+.known div {
+  display: flex;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.known dt {
+  flex: none;
+  width: 8.5em;
+  color: var(--soft);
+}
+
+.known dd {
+  color: var(--text);
+}
+
+.known + p {
+  margin-top: 8px;
+}
+
+.soon li {
+  padding: 4px 0;
+}
+
+.group .soon + a {
+  margin-top: 8px;
+}
+
+.soon b {
+  margin-right: 8px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+@media (max-width: 340px) {
+  .actions {
+    grid-gap: 4px;
+  }
+
+  .actions > * {
+    font-stretch: 80%;
+  }
+
+  .groups button {
+    padding: 0 2px;
+    font-stretch: 80%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .clip {
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .groups {
+    top: 72px;
+  }
+
+  .groups button {
+    font-size: 16px;
+    font-stretch: 90%;
+  }
+
+  .onStage {
+    position: fixed;
+    right: 32px;
+    bottom: 32px;
+    margin: 0;
+  }
+
+  .rail,
+  .places {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .neighbours {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

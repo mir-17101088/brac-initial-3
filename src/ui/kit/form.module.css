@@ -1,0 +1,101 @@
+.form {
+  display: block;
+}
+
+.field label {
+  display: block;
+  margin: 16px 0 8px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.row {
+  position: relative;
+}
+
+.field input,
+.field textarea,
+.field select {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 16px;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 24px;
+  background: var(--field);
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field select {
+  padding-right: 40px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--soft) 50%),
+    linear-gradient(135deg, var(--soft) 50%, transparent 50%);
+  background-repeat: no-repeat;
+  background-position:
+    calc(100% - 22px) 21px,
+    calc(100% - 16px) 21px;
+  background-size: 6px 6px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.field [aria-invalid='true'] {
+  border-color: var(--err);
+}
+
+.row button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 64px;
+  height: 48px;
+  padding: 0 12px;
+  color: var(--link);
+  font-weight: 600;
+  font-size: 14px;
+  background: none;
+  border: 0;
+}
+
+.row button + input,
+.row input:not(:last-child) {
+  padding-right: 76px;
+}
+
+.hint,
+.error {
+  margin: 8px 0 0;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.hint:empty,
+.error:empty {
+  display: none;
+}
+
+.error {
+  color: var(--err);
+  font-weight: 600;
+}
+
+.send {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 24px;
+  color: var(--on-act);
+  font-weight: 600;
+  font-size: 16px;
+  font-stretch: 90%;
+  background: var(--act);
+  border: 0;
+  border-radius: var(--r);
+}

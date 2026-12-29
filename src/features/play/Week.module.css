@@ -1,0 +1,53 @@
+.week h1 + p {
+  margin-top: 4px;
+}
+
+.mine b {
+  color: var(--sel);
+}
+
+.join {
+  margin-top: 16px;
+}
+
+.join p {
+  margin-bottom: 16px;
+}
+
+.line {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.rank {
+  flex: none;
+  min-width: 32px;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 16px;
+  font-stretch: 84%;
+}
+
+.name {
+  flex: 1;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.rows li {
+  border-bottom: 1px solid var(--line);
+}
+
+.rows .me .rank,
+.rows .me .name {
+  color: var(--sel);
+}
+
+.rows li:last-child {
+  border: 0;
+}

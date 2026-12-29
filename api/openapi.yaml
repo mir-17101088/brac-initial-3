@@ -1,0 +1,347 @@
+openapi: 3.1.0
+info:
+  title: BRAC District Directory API
+  version: 0.2.0
+  summary: Contract between the BRAC district app and its back end.
+  description: |
+    What the app calls, and nothing else. Order of work, rules for the server and how to test it:
+    docs/BACKEND-HANDOVER.md.
+
+    **Later parts.** Operations, schemas and rights marked `x-later: true` are described, but the app
+    does not call them yet. Build them last.
+
+    **Basics.** JSON, snake_case, UTF-8, base path `/api/v1`. Every key in an answer is always there:
+    `null` means "not supplied yet", `[]` means "none". Lengths are Unicode code points. Numbers are
+    plain; the app writes Bangla digits. Times are ISO 8601 with an offset.
+
+    **Who is asking.** A session cookie, with an `X-CSRF-Token` header on writes, or
+    `Authorization: Bearer <access token>`. BRAC has not chosen yet. Rights come from `GET /me`
+    (api/capabilities.yaml); the server checks every one of them.
+
+    **Headers the app sends.** `X-Request-Id` (UUID v4; send it back in the header and in
+    `Problem.request_id`); `Idempotency-Key` on every POST, the same when it tries again;
+    `Accept-Language` (`bn` or `en`), for texts the server writes itself.
+
+    **Caching.** Every GET answers with `ETag` and `Cache-Control: private, no-cache`; with
+    `If-None-Match` it answers 304 when nothing has changed.
+
+    **Errors.** `application/problem+json` (RFC 9457) with `code` from api/errors.yaml,
+    `request_id`, and `errors[]` on 422. Retry-After on 429 and 503.
+
+    **Lists** come whole. Only the review queue (later) has pages: `limit` (at most 50, 12 without it)
+    and `cursor` give `{items, next_cursor, total}`. Unknown parameters: 400 unknown_parameter.
+  license:
+    name: Proprietary (BRAC)
+    url: https://www.brac.net
+servers:
+  - url: /api/v1
+    description: Same origin as the app (or VITE_API_BASE_URL)
+security:
+  - bearerAuth: []
+  - cookieAuth: []
+tags:
+  - name: atlas
+    description: Districts, centres, guides, the game, and reports ("write to us").
+  - name: areas
+    description: Names and codes of divisions, districts and upazilas.
+  - name: geo
+    description: Outlines of a district close up.
+  - name: me
+    description: Who is signed in, settings and visits.
+  - name: account
+    description: Own accounts (sign up, sign in, password) and the profile, also with single sign-on.
+  - name: contribute
+    description: Files and stories from colleagues.
+  - name: review
+    description: Later. The queue in which BRAC accepts or declines reports and stories.
+
+paths:
+  /atlas:
+    $ref: ./paths/atlas.yaml#/atlas
+  /service-points/map:
+    $ref: ./paths/atlas.yaml#/service-point-map
+  /service-points/search:
+    $ref: ./paths/atlas.yaml#/service-point-search
+  /service-points/{service_point_id}:
+    $ref: ./paths/atlas.yaml#/service-point
+  /districts/{district_id}/service-points:
+    $ref: ./paths/atlas.yaml#/district-service-points
+  /districts/{district_id}/guide:
+    $ref: ./paths/atlas.yaml#/district-guide
+  /game/today:
+    $ref: ./paths/atlas.yaml#/game-today
+  /game/rounds:
+    $ref: ./paths/atlas.yaml#/game-rounds
+  /game/rounds/{round_id}/guesses:
+    $ref: ./paths/atlas.yaml#/game-guesses
+  /game/board:
+    $ref: ./paths/atlas.yaml#/game-board
+  /me/corrections:
+    $ref: ./paths/atlas.yaml#/corrections
+  /account/options:
+    $ref: ./paths/account.yaml#/account-options
+  /account/sign-up:
+    $ref: ./paths/account.yaml#/account-sign-up
+  /account/codes:
+    $ref: ./paths/account.yaml#/account-codes
+  /account/codes/check:
+    $ref: ./paths/account.yaml#/account-codes-check
+  /account/session:
+    $ref: ./paths/account.yaml#/account-session
+  /account/password-reset:
+    $ref: ./paths/account.yaml#/account-password-reset
+  /account/password-reset/finish:
+    $ref: ./paths/account.yaml#/account-password-reset-finish
+  /account/password:
+    $ref: ./paths/account.yaml#/account-password
+  /account/profile:
+    $ref: ./paths/account.yaml#/account-profile
+  /account/deletion:
+    $ref: ./paths/account.yaml#/account-deletion
+  /me:
+    $ref: ./paths/me.yaml#/me
+  /me/prefs:
+    $ref: ./paths/me.yaml#/me-prefs
+  /me/footprint:
+    $ref: ./paths/me.yaml#/me-footprint
+  /me/footprint/{district_id}:
+    $ref: ./paths/me.yaml#/me-footprint-district
+  /admin-areas:
+    $ref: ./paths/areas.yaml#/admin-areas
+  /geo/districts/{district_id}:
+    $ref: ./paths/geo.yaml#/geo-district
+  /me/stories:
+    $ref: ./paths/stories.yaml#/my-stories
+  /uploads:
+    $ref: ./paths/uploads.yaml#/uploads
+  /uploads/{file_id}/complete:
+    $ref: ./paths/uploads.yaml#/upload-complete
+  /review/items:
+    $ref: ./paths/review.yaml#/items
+  /review/items/{item_id}:
+    $ref: ./paths/review.yaml#/item
+  /review/items/{item_id}/decision:
+    $ref: ./paths/review.yaml#/decision
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token from BRAC's sign-on (code with PKCE).
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: __Host-brac_session
+      description: >-
+        Session cookie (HttpOnly, Secure, SameSite=Lax). Writes also need X-CSRF-Token, which the app
+        reads from a second cookie. The names are the back end's choice.
+
+  parameters:
+    DistrictIdPath:
+      name: district_id
+      in: path
+      required: true
+      description: 2-digit BBS district code.
+      schema: { $ref: './schemas/common.yaml#/DistrictId' }
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      schema: { $ref: './schemas/pagination.yaml#/Cursor' }
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema: { $ref: './schemas/pagination.yaml#/Limit' }
+    DistrictIdFilter:
+      name: district_id
+      in: query
+      required: false
+      schema: { $ref: './schemas/common.yaml#/DistrictId' }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: >-
+        The app sends one with every POST (UUID v4), the same one when it tries again. Same key and
+        same body: the first answer once more. Same key, other body: 422 idempotency_key_reused.
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 64
+        pattern: '^[A-Za-z0-9-]+$'
+
+  headers:
+    ETag:
+      description: Validator for If-None-Match revalidation.
+      schema: { type: string }
+    CacheControl:
+      description: '"private, no-cache" on API responses.'
+      schema: { type: string }
+    RetryAfter:
+      description: Seconds to wait before retrying (the client caps it at 30).
+      schema: { type: integer, minimum: 0 }
+    XRequestId:
+      description: Echo of the request's X-Request-Id.
+      schema: { type: string }
+
+  responses:
+    BadRequest:
+      description: Malformed request or unknown query parameter.
+      headers:
+        X-Request-Id: { $ref: '#/components/headers/XRequestId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            unknown-parameter: { $ref: './examples/errors.yaml#/problem-unknown-parameter' }
+    Unauthorized:
+      description: No valid token or session.
+      headers:
+        X-Request-Id: { $ref: '#/components/headers/XRequestId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            unauthenticated: { $ref: './examples/errors.yaml#/problem-unauthenticated' }
+    Forbidden:
+      description: The capability is missing.
+      headers:
+        X-Request-Id: { $ref: '#/components/headers/XRequestId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            forbidden: { $ref: './examples/errors.yaml#/problem-forbidden' }
+    NotFound:
+      description: Not found, or not published to this user.
+      headers:
+        X-Request-Id: { $ref: '#/components/headers/XRequestId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            not-found: { $ref: './examples/errors.yaml#/problem-not-found' }
+    Conflict:
+      description: Somebody else has already decided.
+      headers:
+        X-Request-Id: { $ref: '#/components/headers/XRequestId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            already-decided: { $ref: './examples/errors.yaml#/problem-already-decided' }
+    Gone:
+      description: The upload slot expired.
+      headers:
+        X-Request-Id: { $ref: '#/components/headers/XRequestId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            upload-expired: { $ref: './examples/errors.yaml#/problem-upload-expired' }
+    PayloadTooLarge:
+      description: File over 10 MB or body over the limit.
+      headers:
+        X-Request-Id: { $ref: '#/components/headers/XRequestId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            too-large: { $ref: './examples/errors.yaml#/problem-payload-too-large' }
+    UnsupportedMediaType:
+      description: File type not accepted.
+      headers:
+        X-Request-Id: { $ref: '#/components/headers/XRequestId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            wrong-type: { $ref: './examples/errors.yaml#/problem-unsupported-media-type' }
+    ValidationFailed:
+      description: Field errors (or a rejected upload, or a reused idempotency key).
+      headers:
+        X-Request-Id: { $ref: '#/components/headers/XRequestId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            validation-failed: { $ref: './examples/errors.yaml#/problem-validation-failed' }
+    TooManyRequests:
+      description: Rate limited.
+      headers:
+        X-Request-Id: { $ref: '#/components/headers/XRequestId' }
+        Retry-After: { $ref: '#/components/headers/RetryAfter' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            rate-limited: { $ref: './examples/errors.yaml#/problem-rate-limited' }
+    ServerError:
+      description: 5xx. 502/503/504 are retried by the client; 500 is not.
+      headers:
+        X-Request-Id: { $ref: '#/components/headers/XRequestId' }
+        Retry-After: { $ref: '#/components/headers/RetryAfter' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            service-unavailable: { $ref: './examples/errors.yaml#/problem-service-unavailable' }
+
+  schemas:
+    # common
+    DivisionId: { $ref: './schemas/common.yaml#/DivisionId' }
+    DistrictId: { $ref: './schemas/common.yaml#/DistrictId' }
+    UpazilaId: { $ref: './schemas/common.yaml#/UpazilaId' }
+    Slug: { $ref: './schemas/common.yaml#/Slug' }
+    Id: { $ref: './schemas/common.yaml#/Id' }
+    DateTime: { $ref: './schemas/common.yaml#/DateTime' }
+    Lang: { $ref: './schemas/common.yaml#/Lang' }
+    LText16: { $ref: './schemas/common.yaml#/LText16' }
+    LTextPending40: { $ref: './schemas/common.yaml#/LTextPending40' }
+    LText200: { $ref: './schemas/common.yaml#/LText200' }
+    FieldError: { $ref: './schemas/common.yaml#/FieldError' }
+    Problem: { $ref: './schemas/common.yaml#/Problem' }
+    ErrorCode: { $ref: './errors.yaml#/ErrorCode' }
+    ClientErrorCode: { $ref: './errors.yaml#/ClientErrorCode' }
+    Capability: { $ref: './capabilities.yaml#/Capability' }
+    CapabilityGrant: { $ref: './capabilities.yaml#/CapabilityGrant' }
+    Cursor: { $ref: './schemas/pagination.yaml#/Cursor' }
+    NextCursor: { $ref: './schemas/pagination.yaml#/NextCursor' }
+    Limit: { $ref: './schemas/pagination.yaml#/Limit' }
+    # me
+    Me: { $ref: './schemas/me.yaml#/Me' }
+    User: { $ref: './schemas/me.yaml#/User' }
+    Prefs: { $ref: './schemas/me.yaml#/Prefs' }
+    PrefsUpdate: { $ref: './schemas/me.yaml#/PrefsUpdate' }
+    Theme: { $ref: './schemas/me.yaml#/Theme' }
+    FootprintVisibility: { $ref: './schemas/me.yaml#/FootprintVisibility' }
+    Footprint: { $ref: './schemas/me.yaml#/Footprint' }
+    FootprintVisit: { $ref: './schemas/me.yaml#/FootprintVisit' }
+    FootprintMark: { $ref: './schemas/me.yaml#/FootprintMark' }
+    # areas
+    AdminAreas: { $ref: './schemas/areas.yaml#/AdminAreas' }
+    Division: { $ref: './schemas/areas.yaml#/Division' }
+    DistrictIndexEntry: { $ref: './schemas/areas.yaml#/DistrictIndexEntry' }
+    Upazila: { $ref: './schemas/areas.yaml#/Upazila' }
+    GeoDistrict: { $ref: './schemas/geo.yaml#/GeoDistrict' }
+    # stories from colleagues
+    SentStatus: { $ref: './schemas/stories.yaml#/SentStatus' }
+    SentStory: { $ref: './schemas/stories.yaml#/SentStory' }
+    SentStoryList: { $ref: './schemas/stories.yaml#/SentStoryList' }
+    StoryCreate: { $ref: './schemas/stories.yaml#/StoryCreate' }
+    # uploads
+    UploadMime: { $ref: './schemas/uploads.yaml#/UploadMime' }
+    UploadPurpose: { $ref: './schemas/uploads.yaml#/UploadPurpose' }
+    CreateUploadRequest: { $ref: './schemas/uploads.yaml#/CreateUploadRequest' }
+    UploadSlot: { $ref: './schemas/uploads.yaml#/UploadSlot' }
+    UploadedFile: { $ref: './schemas/uploads.yaml#/UploadedFile' }
+    # review (later)
+    ReviewType: { $ref: './schemas/review.yaml#/ReviewType' }
+    ReviewSender: { $ref: './schemas/review.yaml#/ReviewSender' }
+    ReviewFile: { $ref: './schemas/review.yaml#/ReviewFile' }
+    ReviewPage: { $ref: './schemas/review.yaml#/ReviewPage' }
+    ReviewItem: { $ref: './schemas/review.yaml#/ReviewItem' }
+    ReviewDecision: { $ref: './schemas/review.yaml#/ReviewDecision' }

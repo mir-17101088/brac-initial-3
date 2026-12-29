@@ -1,0 +1,113 @@
+# Accounts. Every person, address and number here is a sample. Passwords are described, never shown
+# as if they were real ones.
+
+account-options:
+  summary: Sign-up open, no approval, no programme list yet
+  value:
+    sign_up_open: true
+    needs_approval: false
+    email_domains: []
+    password_min_length: 10
+    programmes: []
+    districts:
+      - id: '82'
+        name: রাজবাড়ী
+        upazilas:
+          - { id: '30820076', name: রাজবাড়ী সদর }
+          - { id: '30820073', name: পাংশা }
+
+sign-up:
+  summary: A sample person with an upazila posting
+  value:
+    name: নমুনা কর্মী
+    pin: '900001'
+    email: sample.staff@example.org
+    programme: null
+    posting_district_id: '82'
+    posting_upazila_id: '30820076'
+    password: sample-password-only
+
+code-challenge:
+  summary: A code was sent
+  value:
+    challenge_id: c4lTn0q8Zr2vXw6yB1dE5g
+    sent_to: s•••••@example.org
+    expires_at: '2026-12-29T18:40:00+06:00'
+    resend_at: '2026-12-29T18:31:00+06:00'
+
+code-resend:
+  summary: Ask for another code
+  value: { challenge_id: c4lTn0q8Zr2vXw6yB1dE5g }
+
+code-check:
+  summary: The six digits
+  value: { challenge_id: c4lTn0q8Zr2vXw6yB1dE5g, code: '482913' }
+
+code-signed-in:
+  summary: The account exists and the session has started
+  value: { state: signed_in }
+
+code-waiting:
+  summary: BRAC confirms new accounts first
+  value: { state: waiting }
+
+code-ok:
+  summary: Right code for a forgotten password
+  value: { state: code_ok }
+
+sign-in-pin:
+  summary: With the PIN
+  value: { login: '900001', password: sample-password-only }
+
+sign-in-email:
+  summary: With the office e-mail
+  value: { login: sample.staff@example.org, password: sample-password-only }
+
+password-forgotten:
+  summary: The address to send a code to
+  value: { email: sample.staff@example.org }
+
+password-reset:
+  summary: The code and the new password
+  value:
+    challenge_id: c4lTn0q8Zr2vXw6yB1dE5g
+    code: '482913'
+    password: another-sample-password
+
+password-change:
+  summary: The present password and the new one
+  value: { current_password: sample-password-only, new_password: another-sample-password }
+
+profile-own:
+  summary: An account of this app
+  value:
+    name: নমুনা কর্মী
+    pin: '900001'
+    email: sample.staff@example.org
+    programme: null
+    posting_district_id: '82'
+    posting_upazila_id: '30820076'
+    editable: [programme, posting]
+    has_password: true
+    deletion_asked_at: null
+
+profile-sso:
+  summary: BRAC's single sign-on; nothing can be changed here
+  value:
+    name: নমুনা কর্মী
+    pin: '900001'
+    email: sample.staff@example.org
+    programme: null
+    posting_district_id: '82'
+    posting_upazila_id: null
+    editable: []
+    has_password: false
+    deletion_asked_at: null
+
+profile-update:
+  summary: A new posting
+  value: { posting_district_id: '82', posting_upazila_id: '30820073' }
+
+deletion-asked:
+  summary: The request is noted
+  value: { deletion_asked_at: '2026-12-29T18:45:00+06:00' }

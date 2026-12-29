@@ -1,0 +1,29 @@
+# A file on its way in. Ids, addresses and times are made up.
+
+upload-request:
+  summary: A resized photo
+  value:
+    name: signboard.jpg
+    mime: image/jpeg
+    bytes: 1048576
+    purpose: submission_attachment
+
+upload-slot:
+  summary: Presigned PUT straight to storage
+  value:
+    file_id: fil_7Q2xK9
+    upload:
+      method: PUT
+      url: 'https://uploads.example.org/incoming/fil_7Q2xK9?X-Amz-Signature=SAMPLE'
+      headers: { Content-Type: image/jpeg }
+      fields: {}
+    expires_at: '2026-10-21T10:30:00+06:00'
+
+uploaded-file:
+  summary: Confirmed (scan finished)
+  value:
+    file_id: fil_7Q2xK9
+    name: signboard.jpg
+    mime: image/jpeg
+    bytes: 1048576
+    status: ready

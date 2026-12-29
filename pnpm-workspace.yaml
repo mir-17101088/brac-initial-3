@@ -1,0 +1,16 @@
+# Single-package repo; this file only carries pnpm settings.
+# Never resolve a version published less than 14 days ago (supply-chain guard).
+minimumReleaseAge: 20160
+
+# pnpm 10 blocks dependency install scripts by default. Allow only what the build needs.
+onlyBuiltDependencies:
+  - esbuild
+# Reviewed and not needed: better-sqlite3 (only for an LHCI server), core-js (banner),
+# msgpackr-extract (optional native speed-up), msw (its postinstall copies the worker into
+# msw.workerDirectory, which is never set: msw/vite serves and emits the worker only when
+# VITE_API_MODE=mock, so no worker sits in public/).
+ignoredBuiltDependencies:
+  - better-sqlite3
+  - core-js
+  - msgpackr-extract
+  - msw

@@ -1,0 +1,196 @@
+.offices > * + *,
+.filter,
+.filter + * {
+  margin-top: 16px;
+}
+
+.filter {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  height: 48px;
+  padding: 0 16px;
+  color: var(--soft);
+  background: var(--field);
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+}
+
+.filter:focus-within {
+  border-color: var(--focus);
+  box-shadow: inset 0 0 0 1px var(--focus);
+}
+
+.filter input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  color: var(--text);
+  background: none;
+  border: 0;
+  outline: 0;
+}
+
+.offices h2 {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.offices h2 small {
+  color: var(--soft);
+  font-weight: 400;
+  font-size: 14px;
+}
+
+/* The name of a group leads to its own page. */
+.area {
+  display: inline-block;
+  padding: 12px 0;
+}
+
+.area::after {
+  display: block;
+  border-bottom: 1px solid var(--edge);
+  content: '';
+}
+
+.offices h2 + ul,
+.offices h2 + div {
+  margin-top: 8px;
+}
+
+.way {
+  margin-top: 16px;
+}
+
+.way p {
+  margin-top: 8px;
+}
+
+/* What lies next to it: names in a running line, each tall enough for a finger. */
+.beside {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.beside a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 48px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.beside span {
+  align-self: flex-start;
+  border-bottom: 1px solid var(--edge);
+}
+
+.beside small {
+  color: var(--soft);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 8px 0;
+  color: var(--soft);
+  border-bottom: 1px solid var(--line);
+}
+
+.row b {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.row > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.row small {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.row .far {
+  flex: none;
+}
+
+li:last-child .row:not(.picked) {
+  border: 0;
+}
+
+.picked {
+  margin: 0 -8px;
+  padding: 8px;
+  background: var(--sel-bg);
+  border: 1px solid var(--sel);
+  border-radius: var(--r);
+}
+
+.none {
+  padding: 16px 0;
+}
+
+/* ---- One office ---- */
+.office > section > :global(.small) {
+  margin-top: 4px;
+}
+
+.way > * + * {
+  margin-top: 8px;
+}
+
+.note {
+  margin-bottom: 16px;
+  color: var(--text);
+}
+
+.facts {
+  margin-top: 16px;
+}
+
+.facts div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.facts dt {
+  flex: none;
+  width: 72px;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.facts dd {
+  min-width: 0;
+  color: var(--text);
+  line-height: 24px;
+}
+
+/* A link in a row is as tall as the row. */
+.to {
+  display: block;
+  margin: -8px 0;
+  padding: 12px 0;
+}
+
+.office .facts + p {
+  margin-top: 16px;
+}

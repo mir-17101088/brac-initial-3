@@ -1,0 +1,87 @@
+.head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.head > svg {
+  flex: none;
+}
+
+.head + a,
+.head + button {
+  margin-top: 16px;
+}
+
+.big {
+  position: relative;
+  margin: 0 calc(var(--side) * -1);
+}
+
+.big img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  margin: 8px calc(var(--side) * -1) 0;
+  padding: 4px var(--side);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+.row li {
+  flex: none;
+}
+
+.row button,
+.row img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: var(--r);
+}
+
+.row [aria-pressed='true'] {
+  box-shadow: 0 0 0 3px var(--sel);
+}
+
+.label {
+  display: block;
+  margin: 24px 0 8px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.note {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+  resize: vertical;
+}
+
+.note + p {
+  margin-top: 8px;
+}
+
+.error {
+  margin-top: 8px;
+  color: var(--err);
+  font-weight: 600;
+}

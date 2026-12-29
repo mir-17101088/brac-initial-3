@@ -1,0 +1,296 @@
+# Districts, centres, guides, the game and reports.
+
+atlas:
+  get:
+    tags: [atlas]
+    operationId: getAtlas
+    summary: Districts with outlines and counts, divisions, landscapes
+    responses:
+      '200':
+        description: OK
+        headers:
+          ETag: { $ref: '../openapi.yaml#/components/headers/ETag' }
+          Cache-Control: { $ref: '../openapi.yaml#/components/headers/CacheControl' }
+        content:
+          application/json:
+            schema: { $ref: '../schemas/atlas.yaml#/Atlas' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+service-point-map:
+  get:
+    tags: [atlas]
+    operationId: getServicePointMap
+    summary: Every service point that can be drawn, as compact rows
+    responses:
+      '200':
+        description: OK
+        headers:
+          ETag: { $ref: '../openapi.yaml#/components/headers/ETag' }
+          Cache-Control: { $ref: '../openapi.yaml#/components/headers/CacheControl' }
+        content:
+          application/json:
+            schema: { $ref: '../schemas/atlas.yaml#/ServicePointMap' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+service-point-search:
+  get:
+    tags: [atlas]
+    operationId: searchServicePoints
+    summary: Find service points by the words people type
+    description: >-
+      `q` is cut into words. Each word must fit something of the centre, in any order and in either
+      script: its name, its code, its upazila, its district (old and other spellings too) or its
+      kind ("হাসপাতাল", "bank"). The start of a word is enough, and words that sound alike are the
+      same (Sador, Sadar, সদর). Words that every centre has (BRAC, শাখা, district) don't count;
+      "অফিস" puts real offices first. Order: code, whole name, start of the name, all words in the
+      name, name and place, place, kind. The rule stands in BACKEND-HANDOVER.md, section 4, as
+      running code in mocks/handlers/search/, and as a table of cases in api/search-cases.json.
+    parameters:
+      - {
+          name: q,
+          in: query,
+          required: true,
+          description: 'Two characters or more; Bangla digits are accepted.',
+          schema: { type: string, minLength: 2, maxLength: 80 },
+        }
+    responses:
+      '200':
+        description: OK
+        headers:
+          ETag: { $ref: '../openapi.yaml#/components/headers/ETag' }
+          Cache-Control: { $ref: '../openapi.yaml#/components/headers/CacheControl' }
+        content:
+          application/json:
+            schema: { $ref: '../schemas/atlas.yaml#/ServicePointSearch' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+service-point:
+  parameters:
+    - {
+        name: service_point_id,
+        in: path,
+        required: true,
+        description: 'From the map rows or a list.',
+        schema: { type: string },
+      }
+  get:
+    tags: [atlas]
+    operationId: getServicePoint
+    summary: One service point
+    responses:
+      '200':
+        description: OK
+        headers:
+          ETag: { $ref: '../openapi.yaml#/components/headers/ETag' }
+          Cache-Control: { $ref: '../openapi.yaml#/components/headers/CacheControl' }
+        content:
+          application/json:
+            schema: { $ref: '../schemas/atlas.yaml#/ServicePoint' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '404': { $ref: '../openapi.yaml#/components/responses/NotFound' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+district-service-points:
+  parameters:
+    - $ref: '../openapi.yaml#/components/parameters/DistrictIdPath'
+  get:
+    tags: [atlas]
+    operationId: listDistrictServicePoints
+    summary: All service points of a district
+    responses:
+      '200':
+        description: OK
+        headers:
+          ETag: { $ref: '../openapi.yaml#/components/headers/ETag' }
+          Cache-Control: { $ref: '../openapi.yaml#/components/headers/CacheControl' }
+        content:
+          application/json:
+            schema: { $ref: '../schemas/atlas.yaml#/ServicePointList' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '404': { $ref: '../openapi.yaml#/components/responses/NotFound' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+district-guide:
+  parameters:
+    - $ref: '../openapi.yaml#/components/parameters/DistrictIdPath'
+  get:
+    tags: [atlas]
+    operationId: getDistrictGuide
+    summary: The district page content (404 until BRAC supplies it)
+    responses:
+      '200':
+        description: OK
+        headers:
+          ETag: { $ref: '../openapi.yaml#/components/headers/ETag' }
+          Cache-Control: { $ref: '../openapi.yaml#/components/headers/CacheControl' }
+        content:
+          application/json:
+            schema: { $ref: '../schemas/atlas.yaml#/DistrictGuide' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '404': { $ref: '../openapi.yaml#/components/responses/NotFound' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+game-today:
+  get:
+    tags: [atlas]
+    operationId: getGameToday
+    summary: Today's round, the same district for everyone
+    responses:
+      '200':
+        description: OK
+        headers:
+          ETag: { $ref: '../openapi.yaml#/components/headers/ETag' }
+          Cache-Control: { $ref: '../openapi.yaml#/components/headers/CacheControl' }
+        content:
+          application/json:
+            schema: { $ref: '../schemas/atlas.yaml#/GameRound' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+game-rounds:
+  post:
+    tags: [atlas]
+    operationId: startPracticeRound
+    summary: Start a practice round (no points)
+    parameters:
+      - $ref: '../openapi.yaml#/components/parameters/IdempotencyKey'
+    responses:
+      '201':
+        description: OK
+        content:
+          application/json:
+            schema: { $ref: '../schemas/atlas.yaml#/GameRound' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+game-guesses:
+  parameters:
+    - {
+        name: round_id,
+        in: path,
+        required: true,
+        description: 'GameRound.id.',
+        schema: { type: string },
+      }
+  post:
+    tags: [atlas]
+    operationId: guessDistrict
+    summary: Guess, or open the next clue
+    parameters:
+      - $ref: '../openapi.yaml#/components/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../schemas/atlas.yaml#/GameGuess' }
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema: { $ref: '../schemas/atlas.yaml#/GameRound' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '404': { $ref: '../openapi.yaml#/components/responses/NotFound' }
+      '422': { $ref: '../openapi.yaml#/components/responses/ValidationFailed' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+game-board:
+  get:
+    tags: [atlas]
+    operationId: getGameBoard
+    summary: This week's board
+    responses:
+      '200':
+        description: OK
+        headers:
+          ETag: { $ref: '../openapi.yaml#/components/headers/ETag' }
+          Cache-Control: { $ref: '../openapi.yaml#/components/headers/CacheControl' }
+        content:
+          application/json:
+            schema: { $ref: '../schemas/atlas.yaml#/GameBoard' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+  put:
+    tags: [atlas]
+    operationId: setBoardVisibility
+    summary: Show or hide my name on the board
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../schemas/atlas.yaml#/BoardVisibility' }
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema: { $ref: '../schemas/atlas.yaml#/GameBoard' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '422': { $ref: '../openapi.yaml#/components/responses/ValidationFailed' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+corrections:
+  get:
+    tags: [atlas]
+    operationId: listMyCorrections
+    summary: What I have sent
+    responses:
+      '200':
+        description: OK
+        headers:
+          ETag: { $ref: '../openapi.yaml#/components/headers/ETag' }
+          Cache-Control: { $ref: '../openapi.yaml#/components/headers/CacheControl' }
+        content:
+          application/json:
+            schema: { $ref: '../schemas/atlas.yaml#/CorrectionList' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+  post:
+    tags: [atlas]
+    operationId: createCorrection
+    summary: Send a correction or addition
+    parameters:
+      - $ref: '../openapi.yaml#/components/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../schemas/atlas.yaml#/CorrectionCreate' }
+    responses:
+      '201':
+        description: OK
+        content:
+          application/json:
+            schema: { $ref: '../schemas/atlas.yaml#/Correction' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '422': { $ref: '../openapi.yaml#/components/responses/ValidationFailed' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }

@@ -1,0 +1,104 @@
+# LATER (x-later): the queue in BRAC's admin panel. The app calls none of this. Reports
+# (/me/corrections) and stories (/me/stories) wait here until somebody at BRAC has read them.
+
+items:
+  get:
+    x-later: true
+    tags: [review]
+    operationId: listReviewItems
+    summary: What colleagues have sent, the oldest first
+    description: >-
+      Needs review.read for the district, or for all of them (`*`). Without `district_id`: every
+      district this person may review. An idea about the app belongs to no district, so only people
+      who may review all of them see it. Never cached.
+    parameters:
+      - name: status
+        in: query
+        required: false
+        description: Without it, what is waiting.
+        schema: { $ref: '../schemas/stories.yaml#/SentStatus' }
+      - name: type
+        in: query
+        required: false
+        schema: { $ref: '../schemas/review.yaml#/ReviewType' }
+      - $ref: '../openapi.yaml#/components/parameters/DistrictIdFilter'
+      - $ref: '../openapi.yaml#/components/parameters/Limit'
+      - $ref: '../openapi.yaml#/components/parameters/Cursor'
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema: { $ref: '../schemas/review.yaml#/ReviewPage' }
+            examples:
+              waiting: { $ref: '../examples/review.yaml#/review-page' }
+      '400': { $ref: '../openapi.yaml#/components/responses/BadRequest' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+item:
+  parameters:
+    - name: item_id
+      in: path
+      required: true
+      schema: { $ref: '../schemas/common.yaml#/Id' }
+  get:
+    x-later: true
+    tags: [review]
+    operationId: getReviewItem
+    summary: One report or story
+    description: Needs review.read for its district.
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema: { $ref: '../schemas/review.yaml#/ReviewItem' }
+            examples:
+              report: { $ref: '../examples/review.yaml#/review-item-report' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '404': { $ref: '../openapi.yaml#/components/responses/NotFound' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }
+
+decision:
+  parameters:
+    - name: item_id
+      in: path
+      required: true
+      schema: { $ref: '../schemas/common.yaml#/Id' }
+  post:
+    x-later: true
+    tags: [review]
+    operationId: decideReviewItem
+    summary: Accept, or decline with a reason
+    description: >-
+      Needs review.decide for its district. 409 already_decided when somebody else was faster.
+    parameters:
+      - $ref: '../openapi.yaml#/components/parameters/IdempotencyKey'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../schemas/review.yaml#/ReviewDecision' }
+          examples:
+            accept: { $ref: '../examples/review.yaml#/decision-accept' }
+            decline: { $ref: '../examples/review.yaml#/decision-decline' }
+    responses:
+      '200':
+        description: Decided.
+        content:
+          application/json:
+            schema: { $ref: '../schemas/review.yaml#/ReviewItem' }
+            examples:
+              declined: { $ref: '../examples/review.yaml#/review-item-declined' }
+      '401': { $ref: '../openapi.yaml#/components/responses/Unauthorized' }
+      '403': { $ref: '../openapi.yaml#/components/responses/Forbidden' }
+      '404': { $ref: '../openapi.yaml#/components/responses/NotFound' }
+      '409': { $ref: '../openapi.yaml#/components/responses/Conflict' }
+      '422': { $ref: '../openapi.yaml#/components/responses/ValidationFailed' }
+      '429': { $ref: '../openapi.yaml#/components/responses/TooManyRequests' }
+      default: { $ref: '../openapi.yaml#/components/responses/ServerError' }

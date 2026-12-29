@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    // ES2020 = what Chrome 84 runs natively. Newer built-ins (Array#at, Object.hasOwn,
+    // findLast, toSorted, Object.groupBy, String#replaceAll...) fail the type-check on
+    // purpose (ARCHITECTURE §1 API gaps). Widen only with the orchestrator's OK.
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "useUnknownInCatchVariables": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["src", "mocks"],
+  // Node-only mock entry points (node:*, msw/node): type-checked by tsconfig.node.json.
+  // The service worker has other globals than a page: tsconfig.sw.json.
+  "exclude": ["mocks/server.ts", "mocks/node.ts", "src/sw"]
+}

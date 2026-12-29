@@ -1,0 +1,24 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+
+# Test and tooling output
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.lighthouseci/
+# Chromium 87 for the smoke test (downloaded by `pnpm smoke87:install`)
+.cache/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db

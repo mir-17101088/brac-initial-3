@@ -1,0 +1,73 @@
+# Divisions, districts and upazilas.
+
+AdminAreas:
+  description: >-
+    Divisions, districts and upazilas with names, slugs and the order of the Bureau of
+    Statistics. Always whole, never in pages.
+  type: object
+  additionalProperties: false
+  required: [updated_at, divisions, districts, upazilas]
+  properties:
+    updated_at: { $ref: './common.yaml#/DateTime' }
+    divisions:
+      type: array
+      minItems: 1
+      maxItems: 8
+      items: { $ref: '#/Division' }
+    districts:
+      type: array
+      minItems: 1
+      maxItems: 64
+      items: { $ref: '#/DistrictIndexEntry' }
+    upazilas:
+      description: All upazilas, so any upazila_id in another payload can be named offline.
+      type: array
+      maxItems: 700
+      items: { $ref: '#/Upazila' }
+Division:
+  type: object
+  additionalProperties: false
+  required: [id, name, order]
+  properties:
+    id: { $ref: './common.yaml#/DivisionId' }
+    name: { $ref: './common.yaml#/LText16' }
+    order: { type: integer, minimum: 1 }
+DistrictIndexEntry:
+  type: object
+  additionalProperties: false
+  required: [id, slug, name, division_id, order, upazila_count, updated_at]
+  properties:
+    id: { $ref: './common.yaml#/DistrictId' }
+    slug: { $ref: './common.yaml#/Slug' }
+    name: { $ref: './common.yaml#/LText16' }
+    division_id: { $ref: './common.yaml#/DivisionId' }
+    order:
+      {
+        type: integer,
+        minimum: 1,
+        description: 'Its place within the division, as the Bureau of Statistics lists them.',
+      }
+    upazila_count: { type: integer, minimum: 0 }
+    updated_at:
+      description: Latest change to anything about this district.
+      allOf: [{ $ref: './common.yaml#/DateTime' }]
+Upazila:
+  type: object
+  additionalProperties: false
+  required: [id, district_id, slug, name, order]
+  properties:
+    id: { $ref: './common.yaml#/UpazilaId' }
+    district_id: { $ref: './common.yaml#/DistrictId' }
+    slug:
+      description: >-
+        Lower-case ASCII slug from the English name, unique across the country, for upazila
+        addresses. A name used in several districts adds the district
+        ("kaliganj-gazipur"); one used twice in a district adds the last four GeoCode digits
+        ("dhanmondi-2016").
+        Null when the backend has none yet; the client then links by `id`.
+      anyOf: [{ $ref: './common.yaml#/Slug' }, { type: 'null' }]
+    name:
+      description: >-
+        `bn` is null where nobody has given us the Bangla name; the app then shows the English.
+      allOf: [{ $ref: './common.yaml#/LTextPending40' }]
+    order: { type: integer, minimum: 1 }

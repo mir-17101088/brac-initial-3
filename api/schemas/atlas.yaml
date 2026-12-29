@@ -1,0 +1,564 @@
+# Data for the atlas app (24 Dec 2026): the 64 districts, every BRAC service point, the district
+# guide pages, the daily clue game and its weekly board. Text is Bangla only.
+# Map positions are "map units": toMapUnits() in src/lib/travel/project.ts makes them from latitude
+# and longitude, so the app never has to.
+
+PointType:
+  description: Display group of a service point. The exact kind is ServicePoint.kind.
+  type: string
+  enum:
+    [mf, ro, csp, bank, health, edu, legal, mig, aarong, blc, aaf, bcdm, driving, nursery, other]
+MapPoint:
+  type: array
+  description: '[x, y] in map units.'
+  minItems: 2
+  maxItems: 2
+  items: { type: number }
+Photo:
+  description: >-
+    A picture with its credit. `src` is a path without size or extension: the client asks for
+    `{src}-600.webp` and `{src}.webp` (1200 px). `sample` marks the borrowed Wikimedia photos
+    that BRAC's own pictures will replace.
+  type: object
+  additionalProperties: false
+  required: [src, width, height, credit, sample]
+  properties:
+    src: { type: string, minLength: 1, maxLength: 300 }
+    width: { type: integer, minimum: 1 }
+    height: { type: integer, minimum: 1 }
+    credit: { type: string, minLength: 1, maxLength: 120 }
+    sample: { type: boolean }
+
+Atlas:
+  description: Everything the map and home need, except the service points. Small, cached for a day.
+  type: object
+  additionalProperties: false
+  required: [updated_at, service_point_total, point_types, divisions, districts, landscapes]
+  properties:
+    updated_at: { $ref: './common.yaml#/DateTime' }
+    service_point_total: { type: integer, minimum: 0 }
+    point_types:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [id, name, count]
+        properties:
+          id: { $ref: '#/PointType' }
+          name: { type: string }
+          count: { type: integer, minimum: 0 }
+    divisions:
+      type: array
+      minItems: 8
+      maxItems: 8
+      items:
+        type: object
+        additionalProperties: false
+        required: [id, name, district_ids]
+        properties:
+          id: { $ref: './common.yaml#/DivisionId' }
+          name: { type: string }
+          district_ids: { type: array, items: { $ref: './common.yaml#/DistrictId' } }
+    districts:
+      type: array
+      minItems: 64
+      maxItems: 64
+      items: { $ref: '#/AtlasDistrict' }
+    landscapes:
+      type: array
+      items: { $ref: '#/Landscape' }
+AtlasDistrict:
+  type: object
+  additionalProperties: false
+  required:
+    [
+      id,
+      slug,
+      name,
+      name_en,
+      division_id,
+      outline,
+      label,
+      mark,
+      neighbours,
+      upazila_count,
+      point_total,
+      points_by_type,
+      picture,
+      has_guide,
+    ]
+  properties:
+    id: { $ref: './common.yaml#/DistrictId' }
+    slug: { $ref: './common.yaml#/Slug' }
+    name: { type: string }
+    name_en: { description: 'Used by search only.', type: string }
+    division_id: { $ref: './common.yaml#/DivisionId' }
+    outline: { description: 'SVG path in map units.', type: string }
+    label: { $ref: '#/MapPoint' }
+    mark:
+      { description: 'The outline in a 64 by 64 box, for stamps and small icons.', type: string }
+    neighbours: { type: array, items: { $ref: './common.yaml#/DistrictId' } }
+    upazila_count:
+      description: Null for the eight metropolitan districts, where the source mixes in city thanas.
+      type: [integer, 'null']
+    point_total: { type: integer, minimum: 0 }
+    points_by_type:
+      type: object
+      additionalProperties: { type: integer, minimum: 0 }
+    picture:
+      description: One good photo per district; null shows the outline with its lights.
+      anyOf: [{ $ref: '#/Photo' }, { type: 'null' }]
+    has_guide: { description: 'False means GET /districts/{id}/guide answers 404.', type: boolean }
+Landscape:
+  type: object
+  additionalProperties: false
+  required: [id, name, text, source, district_ids, photo]
+  properties:
+    id: { type: string, enum: [haor, coast, hills, char] }
+    name: { type: string }
+    text: { type: [string, 'null'] }
+    source: { type: [string, 'null'] }
+    district_ids:
+      description: Empty means no verified list yet.
+      type: array
+      items: { $ref: './common.yaml#/DistrictId' }
+    photo:
+      anyOf: [{ $ref: '#/Photo' }, { type: 'null' }]
+
+ServicePointMap:
+  description: Every drawable point, as rows to keep it small (about 45 KB gzipped).
+  type: object
+  additionalProperties: false
+  required: [fields, rows]
+  properties:
+    fields:
+      { type: array, items: { type: string }, const: [id, district_id, type, x, y, approximate] }
+    rows:
+      type: array
+      items:
+        type: array
+        minItems: 6
+        maxItems: 6
+        items: { type: [string, number] }
+ServicePoint:
+  type: object
+  additionalProperties: false
+  required:
+    [
+      id,
+      code,
+      name,
+      type,
+      kind,
+      district_id,
+      upazila_id,
+      upazila,
+      area,
+      address,
+      lat,
+      lon,
+      x,
+      y,
+      position,
+    ]
+  properties:
+    id: { type: string }
+    code: { type: [string, 'null'] }
+    name: { description: 'English as supplied by BRAC.', type: string }
+    type: { $ref: '#/PointType' }
+    kind: { description: "BRAC's own type name (English).", type: string }
+    district_id: { $ref: './common.yaml#/DistrictId' }
+    upazila_id:
+      description: >-
+        The upazila or city area whose outline holds the position, not the one BRAC writes (that is
+        `upazila`, by hand and often older). Worked out by data-pipeline/upazilas when the list is
+        imported. Null when neither position nor name say where it is.
+      anyOf: [{ $ref: './common.yaml#/UpazilaId' }, { type: 'null' }]
+    upazila:
+      {
+        description: 'Upazila or city area in English, as BRAC writes it. Can be empty.',
+        type: string,
+      }
+    area:
+      description: >-
+        The same in Bangla, one spelling per place. Null when it is empty or has no Bangla name yet;
+        such offices are listed under "অন্যান্য এলাকা".
+      type: [string, 'null']
+    address: { type: [string, 'null'] }
+    lat: { type: number }
+    lon: { type: number }
+    x: { type: number }
+    y: { type: number }
+    position:
+      description: >-
+        How far the pin can be trusted. `approximate` gets no directions button; `unknown` is
+        listed but never drawn.
+      type: string
+      enum: [exact, approximate, unknown]
+ServicePointList:
+  type: object
+  additionalProperties: false
+  required: [items]
+  properties:
+    items: { type: array, items: { $ref: '#/ServicePoint' } }
+ServicePointSearch:
+  type: object
+  additionalProperties: false
+  required: [items, total, near]
+  properties:
+    items:
+      description: The best fit first.
+      type: array
+      maxItems: 20
+      items: { $ref: '#/ServicePoint' }
+    total:
+      description: >-
+        How many centres fit, also those beyond the 20 that are sent. The page shows it and says that
+        a place or a district makes the list shorter.
+      type: integer
+      minimum: 0
+    near:
+      description: >-
+        True when no centre has every word. Then `items` are the centres with the most of them, or
+        with nearly the same letters, and the page says so. False when `items` is empty.
+      type: boolean
+
+NamedText:
+  type: object
+  additionalProperties: false
+  required: [name, text]
+  properties:
+    name: { type: string }
+    text: { description: 'Null shows "তথ্য আসছে".', type: [string, 'null'] }
+DistrictGuide:
+  description: >-
+    The district page: BRAC's content sections (VISUAL DISTRICT DIRECTORY_data.xlsx) in one
+    document. A null section has not been supplied and shows "তথ্য আসছে".
+  type: object
+  additionalProperties: false
+  required:
+    [
+      district_id,
+      updated_at,
+      draft,
+      line,
+      intro,
+      portal_url,
+      rivers,
+      glance,
+      glance_note,
+      programmes,
+      programmes_note,
+      reports,
+      award,
+      risk,
+      institutions,
+      initiatives,
+      ngo_note,
+      ngos,
+      routes,
+      stay,
+      contacts,
+      contacts_note,
+      places,
+      foods,
+    ]
+  properties:
+    district_id: { $ref: './common.yaml#/DistrictId' }
+    updated_at: { $ref: './common.yaml#/DateTime' }
+    draft: { description: 'True shows "খসড়া যাচাই বাকি" on the page.', type: boolean }
+    line: { description: 'Section 1. The one-line identity.', type: string }
+    intro: { description: 'Section 2.', type: string }
+    portal_url: { type: [string, 'null'] }
+    rivers: { type: array, items: { type: string } }
+    glance:
+      description: Section 3. Label and value, already worded by BRAC (for example "৫৫০+").
+      anyOf:
+        - type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [label, value]
+            properties: { label: { type: string }, value: { type: string } }
+        - type: 'null'
+    glance_note: { type: [string, 'null'] }
+    programmes: { description: 'Section 5.', type: array, items: { $ref: '#/NamedText' } }
+    programmes_note: { type: [string, 'null'] }
+    reports:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [title, url]
+        properties: { title: { type: string }, url: { type: [string, 'null'] } }
+    award:
+      description: Section 6. The latest winner.
+      anyOf:
+        - type: object
+          additionalProperties: false
+          required: [name, role, year, years_at_brac]
+          properties:
+            name: { type: string }
+            role: { type: string }
+            year: { type: integer }
+            years_at_brac: { type: integer }
+        - type: 'null'
+    risk:
+      description: Section 7. `level` is 1 (low) to 4 (high); null means not verified.
+      anyOf:
+        - type: object
+          additionalProperties: false
+          required: [text, hazards]
+          properties:
+            text: { type: string }
+            hazards:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [name, note, level, upazila_ids]
+                properties:
+                  name: { type: string }
+                  note: { type: [string, 'null'] }
+                  level: { type: [integer, 'null'], minimum: 1, maximum: 4 }
+                  upazila_ids: { type: array, items: { $ref: './common.yaml#/UpazilaId' } }
+        - type: 'null'
+    institutions:
+      description: Section 8.
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [name, kind, text, photo]
+        properties:
+          name: { type: string }
+          kind: { type: string }
+          text: { type: [string, 'null'] }
+          photo: { anyOf: [{ $ref: '#/Photo' }, { type: 'null' }] }
+    initiatives:
+      description: Section 9.
+      anyOf: [{ type: array, items: { $ref: '#/NamedText' } }, { type: 'null' }]
+    ngo_note: { type: [string, 'null'] }
+    ngos: { description: 'Section 10.', type: array, items: { type: string } }
+    routes:
+      description: Section 11. BRAC's own route text; the route planner is separate.
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [mode, stops, operators, note]
+        properties:
+          mode: { type: string, enum: [road, rail, river] }
+          stops: { type: array, items: { type: string } }
+          operators: { type: array, items: { type: string } }
+          note: { type: [string, 'null'] }
+    stay:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [name, owner]
+        properties: { name: { type: string }, owner: { type: string, enum: [government, private] } }
+    contacts:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [label, type, phone]
+        properties:
+          label: { type: string }
+          type: { type: string, enum: [hospital, police, fire, other] }
+          phone: { type: string }
+    contacts_note: { type: [string, 'null'] }
+    places:
+      description: Section 12.
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [name, where, text, upazila_id, photo]
+        properties:
+          name: { type: string }
+          where: { type: string }
+          text: { type: string }
+          upazila_id: { type: [string, 'null'] }
+          photo: { anyOf: [{ $ref: '#/Photo' }, { type: 'null' }] }
+    foods:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [name, text, where, photo]
+        properties:
+          name: { type: string }
+          text: { type: string }
+          where: { type: [string, 'null'] }
+          photo: { anyOf: [{ $ref: '#/Photo' }, { type: 'null' }] }
+
+GameRound:
+  description: >-
+    The clue game: five clues, hardest first, the fifth is the district's outline. Solved on clue
+    1 gives 5 points, on clue 5 gives 1. The answer never leaves the server until the round ends.
+  type: object
+  additionalProperties: false
+  required: [id, kind, date, clues, clue_count, points_now, area, wrong, outline, status, answer]
+  properties:
+    id: { type: string }
+    kind: { description: 'Practice rounds never score.', type: string, enum: [daily, practice] }
+    date: { type: string, format: date }
+    clues: { description: 'The clues opened so far.', type: array, items: { type: string } }
+    clue_count: { type: integer, const: 5 }
+    points_now: { type: integer, minimum: 0, maximum: 5 }
+    area:
+      description: Districts still lit on the map; the answer is always one of them.
+      type: array
+      items: { $ref: './common.yaml#/DistrictId' }
+    wrong: { type: array, items: { $ref: './common.yaml#/DistrictId' } }
+    outline: { description: 'Sent with the fifth clue (64 by 64 box).', type: [string, 'null'] }
+    status: { type: string, enum: [open, solved, missed] }
+    answer:
+      anyOf:
+        - type: object
+          additionalProperties: false
+          required: [district_id, fact, points]
+          properties:
+            district_id: { $ref: './common.yaml#/DistrictId' }
+            fact: { type: string }
+            points: { type: integer, minimum: 0, maximum: 5 }
+        - type: 'null'
+GameGuess:
+  type: object
+  additionalProperties: false
+  required: [district_id]
+  properties:
+    district_id:
+      description: Null opens the next clue without guessing.
+      anyOf: [{ $ref: './common.yaml#/DistrictId' }, { type: 'null' }]
+GameBoard:
+  description: This week's ranking. Counts the daily clue game only and restarts every Sunday.
+  type: object
+  additionalProperties: false
+  required: [week_start, sample, hidden, rows, me]
+  properties:
+    week_start: { type: string, format: date }
+    sample: { description: 'True while the names are demo names.', type: boolean }
+    hidden: { description: 'The signed-in user has hidden their name.', type: boolean }
+    rows: { type: array, maxItems: 10, items: { $ref: '#/BoardRow' } }
+    me:
+      description: Null until the user has played this week.
+      anyOf: [{ $ref: '#/BoardRow' }, { type: 'null' }]
+BoardRow:
+  type: object
+  additionalProperties: false
+  required: [rank, name, points, me]
+  properties:
+    rank: { type: integer, minimum: 1 }
+    name: { type: string }
+    points: { type: integer, minimum: 0 }
+    me: { type: boolean }
+BoardVisibility:
+  type: object
+  additionalProperties: false
+  required: [hidden]
+  properties: { hidden: { type: boolean } }
+
+Correction:
+  description: >-
+    What a colleague reports (BRAC's section 15), as its sender sees it. It waits until somebody at
+    BRAC has read it. A file is for that reader only and is never published.
+  type: object
+  additionalProperties: false
+  required:
+    - id
+    - kind
+    - district_id
+    - section
+    - service_point_id
+    - text
+    - source_url
+    - file_name
+    - status
+    - note
+    - created_at
+  properties:
+    id: { $ref: './common.yaml#/Id' }
+    kind: { $ref: '#/CorrectionKind' }
+    district_id:
+      anyOf: [{ $ref: './common.yaml#/DistrictId' }, { type: 'null' }]
+    section:
+      anyOf: [{ $ref: '#/CorrectionSection' }, { type: 'null' }]
+    service_point_id:
+      anyOf: [{ $ref: './common.yaml#/Id' }, { type: 'null' }]
+    text: { type: [string, 'null'], minLength: 3, maxLength: 2000 }
+    source_url:
+      anyOf: [{ $ref: '#/SourceUrl' }, { type: 'null' }]
+    file_name: { type: [string, 'null'], minLength: 1, maxLength: 200 }
+    status: { $ref: './stories.yaml#/SentStatus' }
+    note:
+      description: The reason, in words for the sender. Never null when declined.
+      type: [string, 'null']
+      minLength: 1
+      maxLength: 1000
+    created_at: { $ref: './common.yaml#/DateTime' }
+CorrectionKind:
+  description: >-
+    mistake: something is wrong. missing: something is not there. idea: a suggestion about the app.
+    source: where a fact can be checked.
+  type: string
+  enum: [mistake, missing, idea, source]
+CorrectionSection:
+  description: The part of a district's page it is about, in the order of BRAC's workbook.
+  type: string
+  enum:
+    - intro
+    - picture
+    - video
+    - glance
+    - office
+    - programmes
+    - reports
+    - award
+    - risk
+    - institutions
+    - initiatives
+    - ngos
+    - contacts
+    - stay
+    - places
+    - story
+    - other
+SourceUrl:
+  description: >-
+    Typed by a person; many government sites still have no https. Show it to the reviewer as a link
+    that opens apart. The server never fetches it.
+  type: string
+  format: uri
+  maxLength: 2048
+  pattern: '^https?://'
+CorrectionCreate:
+  description: >-
+    Who sends it comes from the session, never from the body. mistake and missing need district_id,
+    section and text; idea needs text, and district_id and section are null; source needs
+    district_id, section, and source_url or file_id. What is missing: 422 with the field's name.
+  type: object
+  additionalProperties: false
+  required: [kind, district_id, section, text]
+  properties:
+    kind: { $ref: '#/CorrectionKind' }
+    district_id:
+      anyOf: [{ $ref: './common.yaml#/DistrictId' }, { type: 'null' }]
+    section:
+      anyOf: [{ $ref: '#/CorrectionSection' }, { type: 'null' }]
+    service_point_id:
+      description: The centre it is about, with section office.
+      allOf: [{ $ref: './common.yaml#/Id' }]
+    text: { type: [string, 'null'], minLength: 3, maxLength: 2000 }
+    source_url: { $ref: '#/SourceUrl' }
+    file_id:
+      description: From POST /uploads/{file_id}/complete, purpose submission_attachment.
+      allOf: [{ $ref: './common.yaml#/Id' }]
+CorrectionList:
+  type: object
+  additionalProperties: false
+  required: [items]
+  properties: { items: { type: array, items: { $ref: '#/Correction' } } }

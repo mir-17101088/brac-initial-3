@@ -1,0 +1,237 @@
+/* Atlas design tokens (docs/COMPONENTS.md, The look). Night is the default.
+   Two colours carry meaning: magenta is a BRAC light or the one main button; amber is yours or
+   selected. The --map-* values are read by src/ui/atlas/theme.ts. */
+@font-face {
+  font-family: 'Anek Bangla';
+  font-style: normal;
+  font-weight: 400 600;
+  font-stretch: 80% 100%;
+  font-display: swap;
+  src: url('/fonts/anek-bangla.woff2') format('woff2');
+}
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --ground: #0d070d;
+  --raise: #1f131f;
+  --inset: #150c15;
+  --field: #150c15; /* where you type or choose */
+  --tint: #33202f;
+  --sel-bg: #3d2437;
+  --line: #3a2738;
+  --edge: #8f7289;
+  --text: #fbf1f6;
+  --body: #dccbd6;
+  --soft: #c6b4bf;
+  --act: #d2007c;
+  --on-act: #ffffff;
+  --link: #ff8ccb;
+  --sel: #ffc35c;
+  --on-sel: #1f131f;
+  --err: #ffa3a3;
+  --focus: #fbf1f6;
+  --logo: #fbf1f6;
+  --dock: #33202f;
+  --dock-line: #5a4354;
+  --dock-on: #573650; /* behind the chosen place */
+  --shade: 0 -8px 24px rgba(0, 0, 0, 0.4);
+  --over: #fbf1f6; /* words on the hero photo, the same by day and by night */
+  --glass: linear-gradient(rgba(255, 236, 248, 0.05), transparent 96px), rgba(74, 53, 69, 0.46);
+  --glass-edge: rgba(255, 236, 248, 0.11);
+  --glass-top: rgba(255, 236, 248, 0.14);
+  --glass-shade: 0 16px 32px rgba(0, 0, 0, 0.28);
+  /* Panels over a live map: words lie over roads and names there. */
+  --sheet: #1f131f;
+  --chrome: rgba(51, 32, 47, 0.94); /* header buttons and bar */
+  /* The light behind the cards: --lamp-a and --lamp-b are the photo's own colours (AtlasProvider). */
+  --light-a: rgba(var(--lamp-a), 0.24);
+  --light-b: rgba(var(--lamp-b), 0.22);
+  /* How far the ground covers the blurred photo: under the first card, and under a computer's column. */
+  --ground-half: rgba(13, 7, 13, 0.5);
+  --ground-side: rgba(13, 7, 13, 0.72);
+  /* Over the photo: a little evening, more of it under the cards. The header brings its own shade
+     (--shade-top), and home's words, the only ones on a photo, get theirs (--words). */
+  --scrim: linear-gradient(
+    to bottom,
+    rgba(13, 7, 13, 0.12) 38%,
+    rgba(13, 7, 13, 0.56) 53%,
+    rgba(13, 7, 13, 0.6)
+  );
+  --shade-top: linear-gradient(
+    to bottom,
+    rgba(13, 7, 13, 0.48),
+    rgba(13, 7, 13, 0.36) 40px,
+    rgba(13, 7, 13, 0)
+  );
+  --sky:
+    radial-gradient(64% 17% at 60% 40%, rgba(var(--lamp-a), 0.4), transparent),
+    linear-gradient(
+      to bottom,
+      rgba(var(--lamp-b), 0.24),
+      rgba(var(--lamp-b), 0.14) 18%,
+      rgba(var(--lamp-a), 0.3) 40%,
+      rgba(var(--lamp-a), 0.12) 50%,
+      rgba(var(--lamp-a), 0.12) 62%,
+      rgba(var(--lamp-a), 0.26) 84%,
+      rgba(var(--lamp-a), 0)
+    );
+  --words: rgba(13, 7, 13, 0.62);
+  --map-day: 0;
+  --map-shadow: #000000;
+  --map-sea: #0d070d;
+  --map-abroad: #110b12;
+  --map-land: #1b111b;
+  --map-focus: #281828;
+  --map-coast: #4a3045;
+  --map-border: #3b2a39;
+  --map-border-on: #7a5f74;
+  --map-upazila: #55404f;
+  --map-water: #2f4a78;
+  --map-forest: #17281c;
+  --map-road: #6a5462;
+  --map-road-main: #94798c;
+  --map-rail: #a892a4;
+  --map-rail-gap: #1b111b;
+  --map-ferry: #6c97cf;
+  --map-light: #ff4fb0;
+  --map-warm: #ffc35c;
+  --map-right: #ffc35c;
+  --map-wrong: #8f7289;
+  --map-text: #f1e4ec;
+  --map-soft: #b9a4b1;
+  --map-halo: rgba(13, 7, 13, 0.88);
+  --map-veil: rgba(13, 7, 13, 0.52);
+  --map-route: #ffc35c;
+  --map-route-edge: #0d070d;
+  --map-on-route: #1f131f;
+}
+[data-theme='light'] {
+  color-scheme: light;
+  --ground: #e9ecf1;
+  --raise: #fdfcfe;
+  --inset: #f1eff4;
+  --field: #ffffff;
+  --tint: #f6e7f0;
+  --sel-bg: #ffefd2;
+  --line: #ddd6dc;
+  --edge: #857080;
+  --text: #2a1427;
+  --body: #46303f;
+  --soft: #69525f;
+  --act: #c80074;
+  --on-act: #ffffff;
+  --link: #a3005f;
+  --sel: #9a5200;
+  --on-sel: #ffffff;
+  --err: #b3182b;
+  --focus: #2a1427;
+  --logo: #ec008c;
+  --dock: #fdfcfe;
+  --dock-line: #c9bec7;
+  --dock-on: #ffefd2;
+  --shade: 0 -8px 24px rgba(42, 20, 39, 0.12);
+  --over: #fbf1f6;
+  --glass: linear-gradient(rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.78) 120px);
+  --glass-edge: rgba(42, 20, 39, 0.1);
+  --glass-top: #ffffff;
+  --glass-shade: 0 16px 32px rgba(42, 20, 39, 0.1);
+  --sheet: #fdfcfe;
+  --chrome: rgba(253, 252, 254, 0.97);
+  --light-a: rgba(var(--lamp-a), 0.4);
+  --light-b: rgba(var(--lamp-b), 0.3);
+  --ground-half: rgba(233, 236, 241, 0.78);
+  --ground-side: rgba(233, 236, 241, 0.86);
+  --scrim: linear-gradient(transparent, transparent);
+  --shade-top: linear-gradient(
+    to bottom,
+    rgba(24, 12, 26, 0.5),
+    rgba(24, 12, 26, 0.42) 40px,
+    rgba(24, 12, 26, 0)
+  );
+  --sky:
+    radial-gradient(64% 17% at 60% 40%, rgba(var(--lamp-a), 0.4), transparent),
+    linear-gradient(
+      to bottom,
+      rgba(var(--lamp-b), 0.5),
+      rgba(var(--lamp-b), 0.26) 20%,
+      rgba(var(--lamp-a), 0.36) 40%,
+      rgba(var(--lamp-a), 0.16) 52%,
+      rgba(var(--lamp-a), 0.2) 80%,
+      rgba(var(--lamp-a), 0)
+    );
+  --words: rgba(24, 12, 26, 0.62);
+  --map-day: 1;
+  --map-shadow: #2a1427;
+  --map-sea: #dce3ec;
+  --map-abroad: #e7e6ec;
+  --map-land: #f8f6fa;
+  --map-focus: #ffffff;
+  --map-coast: #a9b7c6;
+  --map-border: #d3cad1;
+  --map-border-on: #8f7c8a;
+  --map-upazila: #b5a7b1;
+  --map-water: #a3c6e6;
+  --map-forest: #d3e8cd;
+  --map-road: #c9bac4;
+  --map-road-main: #a8939f;
+  --map-rail: #5e4b59;
+  --map-rail-gap: #f8f6fa;
+  --map-ferry: #3a72a8;
+  --map-light: #c80074;
+  --map-warm: #9a5200;
+  --map-right: #9a5200;
+  --map-wrong: #857080;
+  --map-text: #2a1427;
+  --map-soft: #69525f;
+  --map-halo: rgba(255, 255, 255, 0.92);
+  --map-veil: rgba(253, 252, 254, 0.5);
+  --map-route: #9a5200;
+  --map-route-edge: #ffffff;
+  --map-on-route: #ffffff;
+}
+:root {
+  /* Space between things (docs/COMPONENTS.md, The look). 4 and 12 only inside controls and rows. */
+  --sp-4: 4px;
+  --sp-8: 8px;
+  --sp-12: 12px;
+  --sp-16: 16px;
+  --sp-24: 24px;
+  --sp-32: 32px;
+  --sp-48: 48px;
+  --sp-64: 64px;
+  /* Corners: 16 for cards and panels, 8 for controls, round for what floats above the page. */
+  --r: 8px;
+  --r-panel: 16px;
+  --bar: 76px; /* the floating bar: 8 above, 60, 8 below */
+  --head: 56px;
+  --side: 16px;
+  --t-press: 0.12s;
+  --t-fade: 0.2s;
+  --t-panel: 0.32s;
+  --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --glide: cubic-bezier(0.6, 0, 0.2, 1);
+}
+@media (max-width: 340px) {
+  :root {
+    --side: 12px;
+  }
+}
+
+/* Fewer see-through layers, or more contrast: solid cards with a real edge. */
+@media (prefers-contrast: more) {
+  :root {
+    --glass: var(--raise);
+    --glass-edge: var(--edge);
+    --glass-shade: 0 0 transparent;
+    --sheet: var(--raise);
+    --chrome: var(--raise);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: var(--raise);
+    --glass-edge: var(--line);
+    --sheet: var(--raise);
+    --chrome: var(--raise);
+  }
+}

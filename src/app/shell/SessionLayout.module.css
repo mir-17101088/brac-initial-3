@@ -1,0 +1,41 @@
+.expired {
+  position: fixed;
+  right: 12px;
+  bottom: calc(var(--bar) + 12px);
+  left: 12px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px;
+  color: var(--text);
+  background: var(--tint);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-panel);
+}
+
+.ask {
+  width: calc(100% - 32px);
+  max-width: 420px;
+  max-height: calc(100vh - 32px);
+  margin: auto;
+  padding: 24px 16px 16px;
+  overflow-y: auto;
+  color: var(--body);
+  background: var(--sheet);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r-panel);
+}
+
+.ask::backdrop {
+  background: var(--scrim);
+}
+
+.ask h2 {
+  color: var(--text);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 32px;
+}

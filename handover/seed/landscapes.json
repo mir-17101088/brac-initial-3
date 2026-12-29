@@ -1,0 +1,6 @@
+[
+{"id":"haor","name":"হাওর","text":"বর্ষায় ডুবে থাকে, শীতে জেগে ওঠে ধানের মাঠ।","source":"হাওর মহাপরিকল্পনা ২০১২","district_ids":["90","91","36","58","72","48","12"],"photo":{"src":"/photos/clue_haor","width":1200,"height":1167,"credit":"Ahnaf Tahmid Manan, CC BY-SA 4.0","sample":true}},
+{"id":"coast","name":"উপকূল","text":"জোয়ার, লবণাক্ততা আর ঘূর্ণিঝড়ের প্রভাব যেসব জেলায়।","source":"উপকূলীয় উন্নয়ন কৌশল ২০০৬","district_ids":["01","04","06","09","13","15","22","30","35","41","42","47","51","65","75","78","79","87","86"],"photo":null},
+{"id":"hills","name":"পাহাড়","text":"পার্বত্য চট্টগ্রামের তিন জেলা।","source":"বাংলাপিডিয়া","district_ids":["84","46","03"],"photo":null},
+{"id":"char","name":"চর","text":null,"source":null,"district_ids":[],"photo":null}
+]

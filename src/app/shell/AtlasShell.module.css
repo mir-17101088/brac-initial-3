@@ -1,0 +1,635 @@
+/* ---- The page: glass cards that float over the hero ---- */
+.page {
+  position: relative;
+  z-index: 1;
+  min-height: calc(var(--vh, 1vh) * 100 - var(--stage, 40vh) + 24px);
+  margin-top: calc(var(--stage, 40vh) - 24px);
+  padding: 0 var(--side) calc(var(--bar) + 40px + env(safe-area-inset-bottom));
+}
+
+.page > * {
+  max-width: 640px;
+  margin-right: auto;
+  margin-left: auto;
+  animation: page 0.26s var(--out);
+}
+
+/* Opacity only: while something moves by transform, whatever hangs above it on the map (the
+   headline on home, the map credit, a stamp) is placed against it and jumps when it ends. */
+@keyframes page {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The bar grows back when this comes into view (use-dock.ts). */
+.page > .last {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 96px;
+  animation: none;
+  pointer-events: none;
+}
+
+/* The panel is as high as ui/atlas/usePeek.ts measured: 16px and the bar below its last line. */
+:global([data-stage='full']) .page {
+  padding-top: 16px;
+  padding-bottom: calc(var(--bar) + 16px + env(safe-area-inset-bottom));
+  background: var(--sheet);
+  border-top: 1px solid var(--glass-edge);
+  border-radius: var(--r-panel) var(--r-panel) 0 0;
+  box-shadow: var(--shade);
+}
+
+:global([data-stage='full'][data-steady]) .page {
+  transition: margin-top 0.32s var(--out);
+}
+
+/* The page has put its own bar and question over the map (60 seconds): nothing left to scroll. */
+:global([data-stage='full']) .bare {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  visibility: hidden;
+}
+
+:global([data-stage='off']) .page {
+  min-height: calc(var(--vh, 1vh) * 100);
+  margin-top: 0;
+  padding-top: calc(var(--head) + 8px);
+}
+
+/* ---- Header ---- */
+/* The header gets its own ground once the first card reaches it, not before: until then only the
+   photo or the map passes under it. */
+.mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: max(8px, calc(var(--stage, 40vh) - 88px));
+}
+
+.header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  height: var(--head);
+  padding: 0 8px;
+  color: var(--text);
+  pointer-events: none;
+}
+
+/* Where the page passes under the header it fades out; there is no bar and no line. */
+.header::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: -1;
+  height: 64px; /* what sticks below the header (tabs, a sticky head) starts at 64 */
+  background: linear-gradient(to bottom, var(--ground) 48px, transparent);
+  opacity: 0;
+  transition: opacity var(--t-fade);
+  content: '';
+}
+
+/* Over the photo: the shade stays with the header while the photo scrolls away. */
+.header::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: -1;
+  height: 112px;
+  background: var(--shade-top);
+  opacity: 0;
+  transition: opacity var(--t-fade);
+  content: '';
+}
+
+:global([data-photo]) .header:not(.solid)::after {
+  opacity: 1;
+}
+
+.header > * {
+  pointer-events: auto;
+}
+
+.solid::before,
+:global([data-stage='off']) .header::before {
+  opacity: 1;
+}
+
+/* Over the photo the logo and the title are light in both themes. On a wide screen the header has
+   its own ground. */
+@media (max-width: 1023px) {
+  :global([data-photo]) .header:not(.solid) .logo {
+    --logo: var(--over);
+  }
+
+  :global([data-photo]) .header:not(.solid) .title {
+    color: var(--over);
+    text-shadow: 0 1px 8px rgba(13, 7, 13, 0.7);
+  }
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 8px;
+}
+
+.back,
+.visits,
+.theme {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: var(--chrome);
+  border: 1px solid var(--glass-edge);
+  border-radius: 22px;
+  box-shadow: inset 0 1px 0 var(--glass-top);
+}
+
+.visits {
+  gap: 4px;
+  width: auto;
+  min-width: 44px;
+  padding: 0 12px 0 8px;
+  font-weight: 600;
+  font-size: 14px;
+  font-stretch: 90%;
+  font-variant-numeric: tabular-nums;
+}
+
+.visits b {
+  display: inline-block;
+  font-weight: 600;
+}
+
+.more {
+  animation: more 0.24s var(--out) 0.3s;
+}
+
+@keyframes more {
+  from {
+    transform: scale(1.15);
+  }
+}
+
+.header .back:active,
+.header .visits:active,
+.header .theme:active {
+  background: var(--tint);
+}
+
+.theme svg {
+  animation: turn 0.2s var(--out);
+}
+
+@keyframes turn {
+  from {
+    transform: rotate(-60deg);
+  }
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px;
+  overflow: hidden;
+  font-weight: 600;
+  font-size: 16px;
+  font-stretch: 90%;
+  line-height: 24px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow:
+    0 0 6px var(--ground),
+    0 0 2px var(--ground);
+  animation: page 0.2s var(--out);
+}
+
+.solid .title,
+:global([data-stage='off']) .title {
+  text-shadow: none;
+}
+
+.end {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.find,
+.logo.wide,
+.account.wide,
+.theme.wide {
+  display: none;
+}
+
+/* ---- The five places: a plate that floats over the page ---- */
+.dock {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  height: calc(var(--bar) + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+/* The keyboard is open (use-dock.ts). */
+.dock[data-away] {
+  visibility: hidden;
+}
+
+/* Lines of text end softly behind the bar instead of showing around it. */
+.fade {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(88px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--ground) 30%, transparent);
+}
+
+/* A map panel ends above the bar, so nothing of the line below it may show. */
+:global([data-stage='full']) .fade {
+  height: calc(88px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--raise) 94%, transparent);
+}
+
+.dock nav {
+  position: absolute;
+  right: 12px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  left: 12px;
+  display: flex;
+  max-width: 420px;
+  height: 60px;
+  margin: 0 auto;
+  padding: 0 4px;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Two plates with the same corners. Getting short is only the high one fading out, so no size,
+   clip or radius is animated. */
+.low,
+.high {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 44px;
+  background: var(--chrome);
+  border: 1px solid var(--glass-edge);
+  border-radius: 22px;
+  box-shadow:
+    inset 0 1px 0 var(--glass-top),
+    0 8px 24px rgba(0, 0, 0, 0.24);
+}
+
+.high {
+  height: 60px;
+  transition: opacity 0.2s;
+}
+
+/* The mark: a box one place wide that slides, with the coloured plate inside it. */
+.spot {
+  position: absolute;
+  top: 0;
+  left: 4px;
+  width: calc((100% - 8px) / 5);
+  transition:
+    transform 0.26s var(--out),
+    opacity 0.2s;
+}
+
+.spot i {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 48px;
+  height: 32px;
+  margin-left: -24px;
+  background: var(--dock-on);
+  border-radius: 16px;
+  transition: transform 0.2s var(--out);
+}
+
+.spot.none {
+  opacity: 0;
+}
+
+.dock a {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  color: var(--soft);
+  font-weight: 400;
+  font-size: 14px;
+  font-stretch: 82%;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.dock a:focus {
+  outline-offset: -4px;
+}
+
+.dock a.wide {
+  display: none;
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  margin-top: 4px;
+  transition: transform 0.2s var(--out);
+}
+
+.icon > * {
+  transition: transform var(--t-press);
+}
+
+.dock a:active .icon > * {
+  transform: translateY(1px);
+}
+
+.label {
+  transition: opacity 0.12s;
+}
+
+.dock [aria-current='page'] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.dock [aria-current='page'] .icon > svg {
+  color: var(--sel);
+}
+
+@media (max-width: 1023.98px) {
+  .dock[data-short] .high,
+  .dock[data-short] .label {
+    opacity: 0;
+  }
+
+  .dock[data-short] .icon,
+  .dock[data-short] .spot i {
+    transform: translateY(18px); /* the middle of the short plate */
+  }
+}
+
+@media (max-width: 340px) {
+  .dock nav {
+    right: 8px;
+    left: 8px;
+  }
+}
+
+/* ---- Small notices ---- */
+.offline {
+  position: fixed;
+  top: var(--head);
+  right: 0;
+  left: 0;
+  z-index: 4;
+  padding: 8px var(--side);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 20px;
+  background: var(--tint);
+  border-bottom: 1px solid var(--line);
+}
+
+.note {
+  position: fixed;
+  top: calc(var(--stage, 40vh) - 72px);
+  right: 12px;
+  z-index: 0;
+  padding: 8px 12px;
+  color: var(--body);
+  font-size: 14px;
+  line-height: 20px;
+  background: var(--raise);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 100%;
+  height: 2px;
+  background: var(--sel);
+  transform-origin: left;
+  animation: load 4s var(--out) 0.25s both;
+}
+
+@keyframes load {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+.skip {
+  position: absolute;
+  top: -80px;
+  left: 8px;
+  z-index: 5;
+  padding: 12px 16px;
+  color: var(--text);
+  font-weight: 600;
+  background: var(--raise);
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+}
+
+.skip:focus {
+  top: 8px;
+}
+
+/* ---- Computer: one line on top, the page on the left, the map on the right ---- */
+@media (min-width: 1024px) {
+  .header {
+    gap: 8px;
+    height: 64px;
+    padding: 0 24px;
+  }
+
+  .header::before {
+    height: 72px;
+    background: linear-gradient(to bottom, var(--ground) 56px, transparent);
+    opacity: 1;
+  }
+
+  .header::after {
+    display: none;
+  }
+
+  .logo.wide,
+  .theme.wide,
+  .account.wide,
+  .dock a.wide {
+    display: flex;
+  }
+
+  .visits,
+  .header .back.narrow,
+  .dock a.narrow,
+  .fade,
+  .low,
+  .high,
+  .spot {
+    display: none;
+  }
+
+  .title {
+    display: none;
+  }
+
+  .header .back {
+    position: absolute;
+    top: 76px;
+    left: calc(clamp(440px, 36vw, 600px) + 12px);
+    border-color: var(--line);
+  }
+
+  .find {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    width: 280px;
+    height: 48px;
+    padding: 0 16px;
+    color: var(--soft);
+    font-size: 14px;
+    background: var(--field);
+    border: 1px solid var(--edge);
+    border-radius: var(--r);
+  }
+
+  .find[aria-current='page'] {
+    border-color: var(--sel);
+  }
+
+  .header .theme {
+    border-color: transparent;
+  }
+
+  .dock {
+    top: 0;
+    right: auto;
+    bottom: auto;
+    left: 136px;
+    height: 64px;
+  }
+
+  .dock nav {
+    position: static;
+    gap: 4px;
+    max-width: none;
+    height: 64px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .dock a {
+    flex: none;
+    flex-direction: row;
+    gap: 8px;
+    padding: 0 16px;
+    font-size: 16px;
+    font-stretch: 90%;
+  }
+
+  .icon {
+    margin: 0;
+  }
+
+  .icon > svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .dock [aria-current='page']::after {
+    position: absolute;
+    right: 16px;
+    bottom: 0;
+    left: 16px;
+    height: 2px;
+    background: var(--sel);
+    content: '';
+  }
+
+  .page,
+  :global([data-stage='off']) .page {
+    width: clamp(440px, 36vw, 600px);
+    min-height: calc(var(--vh, 1vh) * 100 - 64px);
+    margin-top: 64px;
+    padding: 24px 32px 48px;
+  }
+
+  :global([data-stage='full']) .page {
+    --side: 24px; /* rails inside it run to its edge */
+
+    width: 400px;
+    min-height: 0;
+    margin: 88px 0 24px 24px;
+    padding: 24px;
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--r-panel);
+    transition: none;
+  }
+
+  :global([data-stage='full']) .bare {
+    padding: 0;
+    border: 0;
+  }
+
+  :global([data-stage='full']) .header .back {
+    left: 436px;
+    top: 88px;
+  }
+
+  .offline {
+    top: 64px;
+  }
+
+  .note {
+    top: auto;
+    right: 88px;
+    bottom: 24px;
+  }
+}
+
+.account {
+  padding: 0 12px;
+  white-space: nowrap;
+}

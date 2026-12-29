@@ -1,0 +1,67 @@
+# A file in three steps: ask for a slot, send the bytes straight to the storage, confirm. The server
+# checks type and size, scans, and strips what the camera wrote. The app's own checks are a courtesy.
+
+UploadMime:
+  type: string
+  enum: [image/jpeg, image/png, image/webp, application/pdf]
+UploadPurpose:
+  description: The file of a report, or a photo of a story.
+  type: string
+  enum: [submission_attachment, story_photo]
+CreateUploadRequest:
+  type: object
+  additionalProperties: false
+  required: [name, mime, bytes, purpose]
+  properties:
+    name:
+      description: Original file name, for display only. The server never trusts it for type.
+      type: string
+      minLength: 1
+      maxLength: 200
+    mime: { $ref: '#/UploadMime' }
+    bytes:
+      description: Size after on-device resizing. At most 10 MB (10485760 bytes).
+      type: integer
+      minimum: 1
+      maximum: 10485760
+    purpose: { $ref: '#/UploadPurpose' }
+UploadSlot:
+  type: object
+  additionalProperties: false
+  required: [file_id, upload, expires_at]
+  properties:
+    file_id: { $ref: './common.yaml#/Id' }
+    upload:
+      description: >-
+        How to send the bytes. Presigned direct-to-storage is preferred (PUT with headers). If
+        `url` points at the API itself, the same code path works (POST multipart with
+        `fields` plus a `file` part). The client sends no Authorization header to storage.
+      type: object
+      additionalProperties: false
+      required: [method, url, headers, fields]
+      properties:
+        method: { type: string, enum: [PUT, POST] }
+        url: { type: string, format: uri-reference, maxLength: 4096 }
+        headers:
+          type: object
+          maxProperties: 20
+          additionalProperties: { type: string, maxLength: 2048 }
+        fields:
+          description: Form fields for a POST multipart upload; {} for PUT.
+          type: object
+          maxProperties: 20
+          additionalProperties: { type: string, maxLength: 4096 }
+    expires_at: { $ref: './common.yaml#/DateTime' }
+UploadedFile:
+  description: >-
+    A confirmed file. `processing` means the scan is still running. A report or story may name the
+    file already; if the scan has failed by then, the server refuses it (422 upload_not_ready).
+  type: object
+  additionalProperties: false
+  required: [file_id, name, mime, bytes, status]
+  properties:
+    file_id: { $ref: './common.yaml#/Id' }
+    name: { type: string, minLength: 1, maxLength: 200 }
+    mime: { $ref: '#/UploadMime' }
+    bytes: { type: integer, minimum: 1, maximum: 10485760 }
+    status: { type: string, enum: [processing, ready] }

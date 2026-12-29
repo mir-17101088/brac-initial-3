@@ -1,0 +1,18 @@
+/* From edge to edge, like every photo on the open ground. */
+.place {
+  margin: 24px calc(var(--side) * -1);
+}
+
+.place > :last-child {
+  padding: 0 var(--side);
+}
+
+@media (min-width: 1024px) {
+  .place {
+    margin: 24px 0;
+  }
+
+  .place > :last-child {
+    padding: 0;
+  }
+}

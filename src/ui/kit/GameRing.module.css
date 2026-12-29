@@ -1,0 +1,52 @@
+.ring {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  color: var(--text);
+}
+
+.disc {
+  fill: var(--tint);
+}
+
+.chosen .icon {
+  color: var(--sel);
+}
+
+.chosen .disc {
+  fill: var(--dock-on);
+}
+
+.on,
+.off {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.on {
+  stroke: var(--sel);
+}
+
+.off {
+  stroke: var(--edge);
+  opacity: 0.55;
+}
+
+.icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.dot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  background: var(--text); /* amber would say "yours" or "chosen" */
+  border: 1px solid var(--raise);
+  border-radius: 50%;
+}

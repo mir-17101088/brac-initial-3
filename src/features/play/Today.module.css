@@ -1,0 +1,152 @@
+.lead {
+  margin-top: 0;
+}
+
+.number {
+  font-size: 16px;
+  font-stretch: 90%;
+  line-height: 24px;
+}
+
+.steps {
+  display: flex;
+  gap: 4px;
+  margin: 8px 0 12px;
+}
+
+.steps span {
+  flex: 1;
+  height: 4px;
+  background: var(--line);
+  border-radius: 2px;
+  transition: background-color 0.4s;
+}
+
+.steps .open {
+  background: var(--sel);
+}
+
+.clue {
+  animation: clue 0.4s var(--out);
+}
+
+/* What the round is about: read first, from an arm's length. */
+.clue > :global(.clue) {
+  font-weight: 600;
+  font-size: 24px;
+  font-stretch: 84%;
+  line-height: 32px;
+}
+
+/* On a short screen the map needs the room more. */
+@media (max-height: 600px) {
+  .clue > :global(.clue) {
+    font-size: 16px;
+    font-stretch: 90%;
+    line-height: 24px;
+  }
+}
+
+.reply {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  color: var(--text);
+  font-weight: 600;
+  animation: clue 0.3s var(--out);
+}
+
+.reply svg {
+  margin-top: 2px;
+  color: var(--soft);
+}
+
+@keyframes clue {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.shape {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.earlier {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: -8px;
+  padding: 14px 0;
+  overflow: hidden;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+
+.unfolded {
+  white-space: normal;
+}
+
+.earlier span {
+  display: block;
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 8px;
+  color: var(--body);
+}
+
+.slot > * {
+  animation: clue 0.22s var(--out);
+}
+
+.said {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.typing {
+  min-height: 152px;
+}
+
+.other {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  justify-content: space-between;
+}
+
+.result p {
+  margin-top: 8px;
+}
+
+.result > a {
+  margin-top: 16px;
+}
+
+.score {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* The points land once, when they have just been won. */
+.won b {
+  animation: won 0.5s var(--out) 0.2s both;
+}
+
+@keyframes won {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}

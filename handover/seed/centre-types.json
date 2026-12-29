@@ -1,0 +1,17 @@
+[
+{"id":"mf","name":"মাইক্রোফাইন্যান্স শাখা","count":3187},
+{"id":"ro","name":"রিজিওনাল ও বিভাগীয় অফিস","count":62},
+{"id":"csp","name":"কাস্টমার সার্ভিস পয়েন্ট","count":136},
+{"id":"bank","name":"ব্র্যাক ব্যাংক","count":296},
+{"id":"health","name":"স্বাস্থ্যকেন্দ্র","count":134},
+{"id":"edu","name":"শিক্ষাকেন্দ্র","count":56},
+{"id":"legal","name":"আইনি সহায়তা","count":38},
+{"id":"mig","name":"মাইগ্রেশন সেবা","count":18},
+{"id":"aarong","name":"আড়ং","count":34},
+{"id":"blc","name":"বিএলসি","count":18},
+{"id":"aaf","name":"আয়েশা আবেদ ফাউন্ডেশন","count":15},
+{"id":"bcdm","name":"বিসিডিএম","count":2},
+{"id":"driving","name":"ড্রাইভিং স্কুল","count":11},
+{"id":"nursery","name":"নার্সারি","count":8},
+{"id":"other","name":"অন্যান্য","count":65}
+]

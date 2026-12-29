@@ -1,0 +1,51 @@
+# Stories and photos from colleagues (BRAC's section 14): what somebody sends, and its state.
+
+SentStatus:
+  description: >-
+    The same three for stories and reports. waiting: nobody at BRAC has read it yet. accepted: a story
+    is published, a report is acted on. declined: always with the reason in `note`.
+  type: string
+  enum: [waiting, accepted, declined]
+SentStory:
+  description: A story as its sender sees it. Until it is accepted nobody else may read it.
+  type: object
+  additionalProperties: false
+  required: [id, district_id, text, photo_count, status, note, sent_at]
+  properties:
+    id: { $ref: './common.yaml#/Id' }
+    district_id: { $ref: './common.yaml#/DistrictId' }
+    text: { type: string, minLength: 3, maxLength: 4000 }
+    photo_count: { type: integer, minimum: 0, maximum: 5 }
+    status: { $ref: '#/SentStatus' }
+    note:
+      description: The reason, in words for the sender. Never null when declined.
+      type: [string, 'null']
+      minLength: 1
+      maxLength: 1000
+    sent_at: { $ref: './common.yaml#/DateTime' }
+SentStoryList:
+  type: object
+  additionalProperties: false
+  required: [items]
+  properties:
+    items:
+      description: Newest first.
+      type: array
+      items: { $ref: '#/SentStory' }
+StoryCreate:
+  description: Who sends it comes from the session, never from the body.
+  type: object
+  additionalProperties: false
+  required: [district_id, text]
+  properties:
+    district_id: { $ref: './common.yaml#/DistrictId' }
+    text: { type: string, minLength: 3, maxLength: 4000 }
+    photos:
+      description: file_ids from POST /uploads/{file_id}/complete.
+      type: array
+      uniqueItems: true
+      maxItems: 5
+      items: { $ref: './common.yaml#/Id' }
+    photo_consent:
+      description: The people in the photos agreed. Must be true when there are photos (422 consent_required).
+      type: boolean

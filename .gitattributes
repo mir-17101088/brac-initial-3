@@ -1,2 +1,8 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# LF everywhere (Prettier's endOfLine default), whatever core.autocrlf says.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.avif binary
+*.woff2 binary
+*.cmd text eol=crlf

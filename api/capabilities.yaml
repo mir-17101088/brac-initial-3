@@ -1,0 +1,54 @@
+# Rights: the strings GET /me returns, and what each one allows. Who gets which is a proposal; BRAC and
+# the back-end team decide. `corepack pnpm api:gen` turns this into src/api/generated/capabilities.ts.
+# The app reads them through src/permissions only. The server checks every one of them itself; the app
+# only saves people dead ends.
+#
+#   scope none      "content.read"                           no more to say
+#   scope district  "review.decide:82" | "review.decide:*"   two-digit district id, or * for all
+#
+# A right with a district scope grants nothing without one. The app ignores strings it doesn't know, so
+# the server may send a new right first.
+
+Capability:
+  description: The name of a right, without the district that may follow after a colon.
+  type: string
+  enum:
+    - content.read
+    - footprint.manage_own
+    - submission.create
+    - submission.read_own
+    - review.read
+    - review.decide
+  x-capabilities:
+    content.read:
+      scope: none
+      meaning: Read everything BRAC has published here (districts, centres, guides, map), and play.
+      roles: [staff, moderator]
+    footprint.manage_own:
+      scope: none
+      meaning: See and change one's own visits.
+      roles: [staff, moderator]
+    submission.create:
+      scope: none
+      meaning: Send reports and stories, with files.
+      roles: [staff, moderator]
+    submission.read_own:
+      scope: none
+      meaning: See what one has sent, and what became of it.
+      roles: [staff, moderator]
+    review.read:
+      x-later: true
+      scope: district
+      meaning: Later. See what colleagues have sent about the district (or all with *).
+      roles: [moderator]
+    review.decide:
+      x-later: true
+      scope: district
+      meaning: Later. Accept or decline it.
+      roles: [moderator]
+
+CapabilityGrant:
+  description: A right as GET /me returns it, e.g. "review.decide:82".
+  type: string
+  maxLength: 64
+  pattern: '^[a-z][a-z_]*\.[a-z][a-z_]*(:([0-9]{2}|\*))?$'

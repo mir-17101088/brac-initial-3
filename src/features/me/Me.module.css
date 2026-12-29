@@ -1,0 +1,134 @@
+.head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.head + a,
+.head + button {
+  margin-top: 16px;
+}
+
+/* While adding, "done" stays in reach however far down the album goes. */
+.sticky {
+  position: sticky;
+  top: calc(var(--head) + 8px);
+  z-index: 2;
+  padding: 7px 8px 7px var(--side);
+  background: var(--dock); /* solid: text passes under it */
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r-panel);
+}
+
+.sticky + section {
+  margin-top: 16px;
+}
+
+.sticky h1 {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.sticky button {
+  flex: none;
+  min-height: 48px;
+}
+
+.me h2 {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.me h2 small {
+  color: var(--soft);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.full h2 small {
+  color: var(--sel);
+}
+
+.album {
+  display: flex;
+  gap: 16px;
+  margin: 8px calc(var(--side) * -1) 0;
+  padding: 2px var(--side) 0; /* or the rail cuts the top line of the stamps */
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.album::-webkit-scrollbar {
+  display: none;
+}
+
+.album li {
+  flex: none;
+  width: 88px;
+}
+
+.album li > * {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  color: var(--soft);
+  font-size: 14px;
+  font-stretch: 86%;
+  line-height: 20px;
+  text-align: center;
+}
+
+.album .been > * {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.wrap {
+  flex-wrap: wrap;
+  gap: 16px 0;
+  overflow: visible;
+}
+
+.wrap li {
+  width: 25%;
+  min-width: 84px;
+}
+
+.notes a {
+  display: block;
+  padding: 12px 0;
+  white-space: pre-wrap;
+  border-bottom: 1px solid var(--line);
+}
+
+.notes b {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.notes + p {
+  margin-top: 8px;
+}
+
+@media (min-width: 1024px) {
+  .album {
+    flex-wrap: wrap;
+    gap: 16px 0;
+    overflow: visible;
+  }
+
+  .album li {
+    width: 25%;
+  }
+
+  .sticky {
+    top: 72px;
+  }
+}

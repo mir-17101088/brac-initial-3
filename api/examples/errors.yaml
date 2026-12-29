@@ -1,0 +1,193 @@
+# Error answers (application/problem+json). The codes: api/errors.yaml.
+
+problem-unknown-parameter:
+  summary: 400 unknown query parameter
+  value:
+    type: about:blank
+    title: Bad Request
+    status: 400
+    code: unknown_parameter
+    detail: 'Unknown query parameter: page. Use cursor and limit.'
+    request_id: 3f6c1d2e-8a4b-4c7e-9f10-2b5d6e7a8c91
+
+problem-unauthenticated:
+  summary: 401 no valid token or session
+  value:
+    type: about:blank
+    title: Unauthorized
+    status: 401
+    code: unauthenticated
+    request_id: 7a2e4c19-5b3d-4f6a-8e21-9c0b1d2e3f45
+
+problem-forbidden:
+  summary: 403 capability missing
+  value:
+    type: about:blank
+    title: Forbidden
+    status: 403
+    code: forbidden
+    detail: Needs review.read for district 82.
+    request_id: 0c9d8e7f-6a5b-4c3d-9e2f-1a0b9c8d7e6f
+
+problem-account-not-permitted:
+  summary: 403 SSO account without directory access (GET /me)
+  value:
+    type: about:blank
+    title: Forbidden
+    status: 403
+    code: account_not_permitted
+    message:
+      bn: 'এই অ্যাকাউন্টে ডিরেক্টরি ব্যবহারের অনুমতি নেই'
+      en: "This account doesn't have access to the directory"
+    request_id: 5e4d3c2b-1a09-4f8e-a7d6-c5b4a3928170
+
+problem-account-waiting:
+  summary: 403 right password, account not confirmed yet
+  value:
+    type: about:blank
+    title: Forbidden
+    status: 403
+    code: account_waiting
+    request_id: 1f2e3d4c-5b6a-4798-8a7b-6c5d4e3f2a10
+
+problem-too-many-tries:
+  summary: 403 locked for a while
+  value:
+    type: about:blank
+    title: Forbidden
+    status: 403
+    code: too_many_tries
+    retry_after: 900
+    request_id: 6b7c8d9e-0f1a-4b2c-9d3e-4f5a6b7c8d9e
+
+problem-account-exists:
+  summary: 409 the PIN has an account
+  value:
+    type: about:blank
+    title: Conflict
+    status: 409
+    code: account_exists
+    errors:
+      - field: pin
+        code: invalid_value
+        message:
+          { bn: 'এই পিনে আগেই অ্যাকাউন্ট আছে', en: 'There is already an account with this PIN' }
+    request_id: 4d5e6f70-8192-4a3b-8c4d-5e6f70819203
+
+problem-sign-in-failed:
+  summary: 422 details do not match, without saying which
+  value:
+    type: about:blank
+    title: Unprocessable Content
+    status: 422
+    code: sign_in_failed
+    request_id: 9e8d7c6b-5a49-4382-b716-05f4e3d2c1b0
+
+problem-code-wrong:
+  summary: 422 wrong six digits
+  value:
+    type: about:blank
+    title: Unprocessable Content
+    status: 422
+    code: code_wrong
+    request_id: 0a1b2c3d-4e5f-4061-8273-8495a6b7c8d9
+
+problem-code-expired:
+  summary: 410 the code has ended
+  value:
+    type: about:blank
+    title: Gone
+    status: 410
+    code: code_expired
+    request_id: 7c6b5a49-3827-4615-94f3-e2d1c0b9a8f7
+
+problem-not-found:
+  summary: 404 not found or not published to this user
+  value:
+    type: about:blank
+    title: Not Found
+    status: 404
+    code: not_found
+    request_id: 9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+
+problem-already-decided:
+  summary: 409 another reviewer decided first
+  value:
+    type: about:blank
+    title: Conflict
+    status: 409
+    code: already_decided
+    request_id: 2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f60
+
+problem-upload-expired:
+  summary: 410 the upload slot expired
+  value:
+    type: about:blank
+    title: Gone
+    status: 410
+    code: upload_expired
+    request_id: 6e7f8091-a2b3-4c4d-8e5f-60718293a4b5
+
+problem-payload-too-large:
+  summary: 413 file over 10 MB
+  value:
+    type: about:blank
+    title: Content Too Large
+    status: 413
+    code: payload_too_large
+    request_id: 8091a2b3-c4d5-4e6f-9071-8293a4b5c6d7
+
+problem-unsupported-media-type:
+  summary: 415 file type not accepted
+  value:
+    type: about:blank
+    title: Unsupported Media Type
+    status: 415
+    code: unsupported_media_type
+    request_id: a2b3c4d5-e6f7-4081-9293-a4b5c6d7e8f9
+
+problem-validation-failed:
+  summary: 422 field errors
+  value:
+    type: about:blank
+    title: Unprocessable Content
+    status: 422
+    code: validation_failed
+    errors:
+      - field: details
+        code: too_short
+        message: { bn: 'অন্তত ২০ অক্ষর লিখুন', en: 'Write at least 20 characters' }
+      - field: photo_consent
+        code: consent_required
+        message: { bn: 'পাঠানোর আগে সম্মতি নিশ্চিত করুন', en: 'Confirm consent before sending' }
+    request_id: c4d5e6f7-0819-4a2b-b3c4-d5e6f708192a
+
+problem-upload-rejected:
+  summary: 422 the file failed the scan or its declared type
+  value:
+    type: about:blank
+    title: Unprocessable Content
+    status: 422
+    code: upload_rejected
+    detail: Declared image/jpeg; content is not a JPEG.
+    request_id: e6f70819-2a3b-4c4d-95e6-f708192a3b4c
+
+problem-rate-limited:
+  summary: 429 rate limited
+  value:
+    type: about:blank
+    title: Too Many Requests
+    status: 429
+    code: rate_limited
+    retry_after: 5
+    request_id: 08192a3b-4c5d-4e6f-a708-192a3b4c5d6e
+
+problem-service-unavailable:
+  summary: 503 maintenance or overload
+  value:
+    type: about:blank
+    title: Service Unavailable
+    status: 503
+    code: service_unavailable
+    retry_after: 30
+    request_id: 2a3b4c5d-6e7f-4809-9a2b-3c4d5e6f7081

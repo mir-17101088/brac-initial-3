@@ -1,0 +1,56 @@
+# Real names and codes; the times are made up. Lists are excerpts.
+
+admin-areas:
+  summary: Excerpt (all 8 divisions, two districts, Rajbari's upazilas)
+  value:
+    updated_at: '2026-10-20T09:00:00+06:00'
+    divisions:
+      - { id: '10', name: { bn: বরিশাল, en: Barishal }, order: 1 }
+      - { id: '20', name: { bn: চট্টগ্রাম, en: Chattogram }, order: 2 }
+      - { id: '30', name: { bn: ঢাকা, en: Dhaka }, order: 3 }
+      - { id: '40', name: { bn: খুলনা, en: Khulna }, order: 4 }
+      - { id: '45', name: { bn: ময়মনসিংহ, en: Mymensingh }, order: 5 }
+      - { id: '50', name: { bn: রাজশাহী, en: Rajshahi }, order: 6 }
+      - { id: '55', name: { bn: রংপুর, en: Rangpur }, order: 7 }
+      - { id: '60', name: { bn: সিলেট, en: Sylhet }, order: 8 }
+    districts:
+      - id: '29'
+        slug: faridpur
+        name: { bn: ফরিদপুর, en: Faridpur }
+        division_id: '30'
+        order: 2
+        upazila_count: 9
+        updated_at: '2026-10-12T11:00:00+06:00'
+      - id: '82'
+        slug: rajbari
+        name: { bn: রাজবাড়ী, en: Rajbari }
+        division_id: '30'
+        order: 11
+        upazila_count: 5
+        updated_at: '2026-10-20T09:00:00+06:00'
+    upazilas:
+      - id: '30820007'
+        district_id: '82'
+        slug: baliakandi
+        name: { bn: বালিয়াকান্দি, en: Baliakandi }
+        order: 1
+      - id: '30820029'
+        district_id: '82'
+        slug: goalanda
+        name: { bn: গোয়ালন্দ, en: Goalanda }
+        order: 2
+      - id: '30820047'
+        district_id: '82'
+        slug: kalukhali
+        name: { bn: কালুখালী, en: Kalukhali }
+        order: 3
+      - id: '30820073'
+        district_id: '82'
+        slug: pangsha
+        name: { bn: পাংশা, en: Pangsha }
+        order: 4
+      - id: '30820076'
+        district_id: '82'
+        slug: rajbari-sadar
+        name: { bn: রাজবাড়ী সদর, en: Rajbari Sadar }
+        order: 5

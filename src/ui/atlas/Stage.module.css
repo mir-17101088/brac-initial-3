@@ -1,0 +1,253 @@
+/* Back to front: the photo, the map, the mist (these three in .hero), the light, then the page with
+   its glass cards. Nothing here is blurred while you scroll: the mist is a small picture that was
+   blurred beforehand. */
+.hero {
+  position: absolute; /* it leaves with the page, so no card ever lies over the clear map */
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 100%;
+  height: calc(var(--vh, 1vh) * 100);
+  overflow: hidden;
+}
+
+/* A map to work with stays where it is, on a plain sea. */
+:global([data-stage='full']) .hero {
+  position: fixed;
+  background: var(--map-sea);
+}
+
+:global([data-stage='off']) .hero,
+:global([data-stage='off']) .tools {
+  visibility: hidden;
+}
+
+.photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(var(--stage, 40vh) + 112px);
+  opacity: 0;
+  transform: scale(1.04);
+  transition:
+    opacity 0.6s,
+    transform 1.2s var(--out);
+}
+
+.photo.on {
+  opacity: 1;
+  transform: none;
+}
+
+.photo img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The blurred copy goes on below the photo as its reflection (scripts/mist.py, DEEP), so that the
+   first cards have something to stand on. */
+.photo .deep,
+.photo::after {
+  height: 160%;
+}
+
+.photo::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: var(--scrim);
+  content: '';
+}
+
+:global([data-stage='home']) .photo::after {
+  /* Behind the words in the two corners: the number above, the question below. */
+  background:
+    radial-gradient(240px 120px at 72% 112px, var(--words) 20%, transparent),
+    radial-gradient(
+      290px 110px at 80px calc(var(--stage, 40vh) - 52px),
+      var(--words) 30%,
+      transparent
+    ),
+    var(--scrim);
+}
+
+.stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The photo shows through the land: a little under the whole country with its thousands of small
+   lights, more under one district. */
+:global([data-photo]) .stage canvas:first-child {
+  opacity: 0.74;
+}
+
+:global([data-photo][data-stage='page']) .stage canvas:first-child {
+  opacity: 0.6;
+}
+
+/* A district without a photo floats on evening light: the colours of the home photo as a sky with
+   a horizon, carried on below like the reflection of a photo. */
+.sky {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc((var(--stage, 40vh) + 112px) * 1.6);
+  background: var(--sky);
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+:global(html:not([data-photo])[data-stage='page']) .sky {
+  opacity: 1;
+}
+
+/* Photo and map end in the ground colour behind the first cards. */
+.mist {
+  position: absolute;
+  top: calc(var(--stage, 40vh) - 72px);
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--ground-half) 144px,
+    var(--ground) min(100%, calc(var(--stage, 40vh) * 0.6 + 250px))
+  ); /* where the reflection ends: 1.6 times the photo, seen from the top of this layer */
+  pointer-events: none;
+}
+
+/* A real map runs on under the cards: its rivers and roads must not show there. */
+:global(html:not([data-photo])[data-stage='band']) .mist {
+  background: linear-gradient(to bottom, transparent, var(--ground) 168px);
+}
+
+:global([data-stage='full']) .mist {
+  display: none;
+}
+
+/* Two soft lights behind the cards. They glide to a new place when a page opens and then rest:
+   an endless loop would keep the screen working and the battery draining. */
+.glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 100%;
+  height: calc(var(--vh, 1vh) * 100);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.glow::before {
+  position: absolute;
+  top: 26%;
+  left: -40%;
+  width: 180%;
+  height: 90%;
+  background:
+    radial-gradient(closest-side at 30% 42%, var(--light-a), transparent),
+    radial-gradient(closest-side at 74% 62%, var(--light-b), transparent);
+  transition: transform 4.8s cubic-bezier(0.3, 0, 0.2, 1);
+  animation: dawn 4.8s var(--out);
+  content: '';
+}
+
+/* No photo: the light is all there is, so it reaches up over the map. */
+:global(html:not([data-photo])) .glow::before {
+  top: 2%;
+}
+
+/* A new photo brings its own light, which comes up once and settles. */
+@keyframes dawn {
+  from {
+    opacity: 0;
+    transform: translate3d(-9%, 12%, 0) scale(0.9);
+  }
+}
+
+:global([data-light='1']) .glow::before {
+  transform: translate3d(9%, -8%, 0) scale(1.12);
+}
+
+:global([data-light='2']) .glow::before {
+  transform: translate3d(-8%, 6%, 0) scale(0.94);
+}
+
+:global([data-stage='full']) .glow,
+:global(.lite) .glow {
+  display: none;
+}
+
+/* Search and corrections: rows stand on the light itself, without a card between. */
+:global([data-stage='off']) .glow {
+  opacity: 0.5;
+}
+
+.tools {
+  position: fixed;
+  top: calc(var(--head) + 8px); /* north-east of the country is empty, so nothing is covered */
+  right: 8px;
+  z-index: 0;
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    position: fixed;
+  }
+
+  .photo,
+  .sky {
+    height: 100%;
+  }
+
+  :global([data-stage='home']) .photo::after {
+    background: var(--scrim);
+  }
+
+  /* The column with the page stands on the blurred copy, the map on the clear photo. */
+  .photo .beside {
+    -webkit-mask-image: linear-gradient(to right, #000 clamp(400px, 34vw, 560px), transparent 56%);
+    mask-image: linear-gradient(to right, #000 clamp(400px, 34vw, 560px), transparent 56%);
+  }
+
+  .mist {
+    top: 0;
+    width: calc(clamp(440px, 36vw, 600px) + 240px);
+    background: linear-gradient(to right, var(--ground-side) 60%, transparent);
+  }
+
+  /* The low map too, or its phone rule above would end this column in a hard edge. */
+  :global(html:not([data-photo])) .mist,
+  :global(html:not([data-photo])[data-stage='band']) .mist {
+    background: linear-gradient(to right, var(--ground) 60%, transparent);
+  }
+
+  .tools {
+    top: auto;
+    right: 24px;
+    bottom: 24px;
+  }
+}

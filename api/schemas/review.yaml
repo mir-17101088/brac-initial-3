@@ -1,0 +1,79 @@
+# LATER (x-later): what somebody who reviews sees. The report or story itself has the same shape as for
+# its sender (atlas.yaml, stories.yaml), so state and reason are in one place only.
+
+ReviewType:
+  x-later: true
+  type: string
+  enum: [report, story]
+ReviewItem:
+  x-later: true
+  description: One report or one story. The other of the two is null.
+  type: object
+  additionalProperties: false
+  required: [id, type, sender, report, story, files]
+  properties:
+    id: { $ref: './common.yaml#/Id' }
+    type: { $ref: '#/ReviewType' }
+    sender: { $ref: '#/ReviewSender' }
+    report:
+      anyOf: [{ $ref: './atlas.yaml#/Correction' }, { type: 'null' }]
+    story:
+      anyOf: [{ $ref: './stories.yaml#/SentStory' }, { type: 'null' }]
+    files:
+      description: The photos of the story, or the file of the report.
+      type: array
+      maxItems: 5
+      items: { $ref: '#/ReviewFile' }
+ReviewSender:
+  x-later: true
+  type: object
+  additionalProperties: false
+  required: [name, pin]
+  properties:
+    name: { type: string, minLength: 1, maxLength: 80 }
+    pin: { type: string, minLength: 1, maxLength: 16 }
+ReviewFile:
+  x-later: true
+  type: object
+  additionalProperties: false
+  required: [file_id, name, mime, bytes, url]
+  properties:
+    file_id: { $ref: './common.yaml#/Id' }
+    name: { type: string, minLength: 1, maxLength: 200 }
+    mime: { $ref: './uploads.yaml#/UploadMime' }
+    bytes: { type: integer, minimum: 1, maximum: 10485760 }
+    url:
+      description: An address that soon ends, for people who may review this item only.
+      type: string
+      format: uri-reference
+      maxLength: 2048
+ReviewPage:
+  x-later: true
+  type: object
+  additionalProperties: false
+  required: [items, next_cursor, total]
+  properties:
+    items:
+      type: array
+      maxItems: 50
+      items: { $ref: '#/ReviewItem' }
+    next_cursor: { $ref: './pagination.yaml#/NextCursor' }
+    total:
+      description: All that match the filters, not only this page.
+      type: integer
+      minimum: 0
+ReviewDecision:
+  x-later: true
+  description: Declining needs a reason in words. The sender reads it in `note`.
+  oneOf:
+    - type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: { type: string, const: accepted }
+    - type: object
+      additionalProperties: false
+      required: [status, note]
+      properties:
+        status: { type: string, const: declined }
+        note: { type: string, minLength: 1, maxLength: 1000 }

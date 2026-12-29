@@ -1,0 +1,382 @@
+{
+  "about": [
+    "What GET /service-points/search must find, for any server that follows the contract.",
+    "tests/mock-api/search.test.ts runs it on the sample server, tests/contract/live.test.ts on yours.",
+    "Centres are written as id and name, both from handover/seed/centres.json.",
+    "first: the first item is one of these. among: all of these are among the items.",
+    "not: none of these is among the items. none: nothing fits, total is 0.",
+    "near: the answer says near: true; without it near must be false."
+  ],
+  "cases": [
+    {
+      "q": "rajbari sador",
+      "first": ["907 Rajbari Sadar"],
+      "among": ["1207 Aladipur", "1565 Belgachi"],
+      "why": "another spelling; the name before the place"
+    },
+    {
+      "q": "sadar rajbari",
+      "first": ["907 Rajbari Sadar"],
+      "why": "any order"
+    },
+    {
+      "q": "রাজবাড়ী সদর",
+      "first": ["907 Rajbari Sadar"],
+      "among": ["1567 Baniboho/Rajbari", "1207 Aladipur"],
+      "why": "Bangla finds the English name"
+    },
+    {
+      "q": "রাজবাড়ি সদর",
+      "first": ["907 Rajbari Sadar"],
+      "why": "ড় typed as two characters, ি for ী"
+    },
+    {
+      "q": "raj sad",
+      "first": ["907 Rajbari Sadar"],
+      "why": "while typing, the start of each word"
+    },
+    {
+      "q": "rajbari district",
+      "first": ["907 Rajbari Sadar"],
+      "why": "'district' is no filter"
+    },
+    {
+      "q": "savar",
+      "first": ["1678 Savar"],
+      "among": ["1317 Savar Bazar/Shaturia", "4010 BCDM Savar", "3542 Aarong Savar"],
+      "why": "the whole name before names that begin with it"
+    },
+    {
+      "q": "সাভার",
+      "first": ["1678 Savar"],
+      "among": ["4010 BCDM Savar", "3542 Aarong Savar"],
+      "why": "by sound"
+    },
+    {
+      "q": "ব্র্যাক সাভার শাখা",
+      "first": ["1678 Savar"],
+      "why": "BRAC and শাখা are no filter"
+    },
+    {
+      "q": "mirjapur tangail",
+      "first": ["895 Mirzapur"],
+      "why": "j and z; name and district"
+    },
+    {
+      "q": "মির্জাপুর টাঙ্গাইল",
+      "first": ["895 Mirzapur"],
+      "why": "the same in Bangla"
+    },
+    {
+      "q": "Tangail Mirzapur",
+      "first": ["895 Mirzapur"],
+      "why": "district first"
+    },
+    {
+      "q": "goalondo",
+      "first": ["892 Goalanda"],
+      "among": ["1219 Jamtala Bazar/Goalanda", "1196 Hamiderhat"],
+      "why": "a and o"
+    },
+    {
+      "q": "গোয়ালন্দ জামতলা",
+      "first": ["1219 Jamtala Bazar/Goalanda"],
+      "why": "two names by sound, turned round"
+    },
+    {
+      "q": "জামতলা",
+      "first": ["1219 Jamtala Bazar/Goalanda"],
+      "why": "a vowel that Bangla doesn't write"
+    },
+    {
+      "q": "দৌলতদিয়া",
+      "first": ["1327 Daulatdia Bazar/Goalanda"],
+      "why": "by sound"
+    },
+    {
+      "q": "বহরপুর",
+      "first": ["1340 Baharpur"],
+      "why": "by sound"
+    },
+    {
+      "q": "নারুয়া বাজার",
+      "first": ["1571 Narua Bazar"],
+      "why": "by sound"
+    },
+    {
+      "q": "ধানমন্ডি",
+      "first": ["935 Dhanmondi"],
+      "among": ["3683 BRAC Bank Dhanmondi 7 Branch"],
+      "why": "by sound"
+    },
+    {
+      "q": "srimangal",
+      "first": ["3183 Sreemongal"],
+      "why": "i and ee, a and o"
+    },
+    {
+      "q": "শ্রীমঙ্গল",
+      "first": ["3183 Sreemongal"],
+      "why": "joined letters"
+    },
+    {
+      "q": "ডেমরা",
+      "first": ["938 Demra"],
+      "not": ["2986 Domar"],
+      "why": "the same consonants, but the vowels stand elsewhere"
+    },
+    {
+      "q": "nagarpur",
+      "first": ["1420 Nagarpur"],
+      "not": ["1404 Nagerpara"],
+      "why": "a word that stands in the list needs no other vowel"
+    },
+    {
+      "q": "সাভার উপজেলা",
+      "first": ["1678 Savar"],
+      "not": ["2567 Sabrul"],
+      "why": "a whole word is not the beginning of another"
+    },
+    {
+      "q": "kaliganj gazipur",
+      "first": ["877 Kaligonj (G)"],
+      "why": "ganj and gonj"
+    },
+    {
+      "q": "cox bazar sadar",
+      "first": ["198 Cox's Bazar Sadar"],
+      "why": "an old spelling of the district"
+    },
+    {
+      "q": "কক্সবাজার সদর",
+      "first": ["198 Cox's Bazar Sadar"],
+      "why": "one word in Bangla, two in English"
+    },
+    {
+      "q": "shib char",
+      "first": ["1392 Shibchar"],
+      "why": "typed as two words, listed as one"
+    },
+    {
+      "q": "banglabazar feni",
+      "first": ["408 Banglabazar"],
+      "why": "one of eleven with this name"
+    },
+    {
+      "q": "বাংলা বাজার ফেনী",
+      "first": ["408 Banglabazar"],
+      "why": "the same in Bangla, as two words"
+    },
+    {
+      "q": "cumilla adarsha sadar",
+      "first": ["212 Comilla Adorsa Sadar"],
+      "why": "old and new name of a district"
+    },
+    {
+      "q": "যশোর সদর",
+      "first": ["1758 Jessore Sadar"],
+      "why": "old and new name of a district"
+    },
+    {
+      "q": "বি বাড়িয়া সদর",
+      "first": ["220 B. Baria Sadar"],
+      "why": "a short form"
+    },
+    {
+      "q": "lakshmipur",
+      "first": ["195 Laxmipur"],
+      "why": "ক্ষ as ksh and x"
+    },
+    {
+      "q": "সাতক্ষীরা সদর",
+      "first": ["1752 Satkhira Sadar"],
+      "why": "ক্ষ as kh"
+    },
+    {
+      "q": "বকশীগঞ্জ",
+      "first": ["2069 Bokshigonj"],
+      "why": "ksh that is not ক্ষ"
+    },
+    {
+      "q": "বেগমগঞ্জ",
+      "first": ["192 Begumgonj"],
+      "why": "a vowel that is written another way"
+    },
+    {
+      "q": "হাটহাজারী",
+      "first": ["816 Hathazari"],
+      "why": "by sound"
+    },
+    {
+      "q": "ফটিকছড়ি",
+      "first": ["216 Fatikchari"],
+      "why": "by sound"
+    },
+    {
+      "q": "muhammadpur dhaka",
+      "among": ["1204 Mohammadpur Bus Stand", "3588 BRAC Kumon Mohammadpur"],
+      "why": "a name with many spellings"
+    },
+    {
+      "q": "nababganj dhaka",
+      "first": ["1688 Nawabganj"],
+      "why": "only the one in Dhaka"
+    },
+    {
+      "q": "9328",
+      "first": ["1701 Ghorashal/Palash"],
+      "why": "a code"
+    },
+    {
+      "q": "৯৩২৮",
+      "first": ["1701 Ghorashal/Palash"],
+      "why": "a code in Bangla digits"
+    },
+    {
+      "q": "BRAC-203",
+      "first": ["3318 Muradnagar Regional Office"],
+      "why": "the whole code before the code 203"
+    },
+    {
+      "q": "203",
+      "first": ["860 Tangail Sadar"],
+      "among": ["3318 Muradnagar Regional Office"],
+      "why": "the whole code before part of one"
+    },
+    {
+      "q": "hrls 014",
+      "first": ["3957 BRAC Legal Aid Clinic, Ramu"],
+      "why": "a code without its hyphen"
+    },
+    {
+      "q": "মিরপুর ১০",
+      "first": ["3582 BRAC Kumon Mirpur 10", "3768 BRAC Bank Mirpur 10 Branch"],
+      "among": ["3582 BRAC Kumon Mirpur 10", "3768 BRAC Bank Mirpur 10 Branch"],
+      "why": "a number is not a code here"
+    },
+    {
+      "q": "ঢাকা অফিস",
+      "first": ["3377 Dhaka 02 Regional Office", "3380 Divisional Office MF Dhaka"],
+      "among": ["3418 BRAC Centre (Head Office)", "3345 Uttara Regional Office"],
+      "why": "real offices first"
+    },
+    {
+      "q": "ঢাকার অফিস",
+      "first": ["3377 Dhaka 02 Regional Office", "3380 Divisional Office MF Dhaka"],
+      "why": "a case ending on the place"
+    },
+    {
+      "q": "rajbari office",
+      "first": ["3360 Rajbari-HR Regional Office"],
+      "among": ["907 Rajbari Sadar"],
+      "why": "'office' is no filter"
+    },
+    {
+      "q": "head office",
+      "first": ["3418 BRAC Centre (Head Office)"],
+      "why": "a word of the name and 'office'"
+    },
+    {
+      "q": "ব্র্যাক সেন্টার",
+      "first": ["3418 BRAC Centre (Head Office)"],
+      "why": "only words that otherwise don't count"
+    },
+    {
+      "q": "হাসপাতাল",
+      "first": [
+        "3421 BRAC TB DOT's Corner, Bangabandhu Memorial Hospital",
+        "3425 BRAC TB DOT's Corner, Chattohram MA O Sisu Hospital",
+        "3424 BRAC TB DOT's Corner, Chattogram Port Authority Hospital"
+      ],
+      "among": ["3408 BRAC Healthcare Kazipara Centre", "3411 BRAC Healthcare Badda Centre"],
+      "why": "a kind of centre, those with the word in the name first"
+    },
+    {
+      "q": "hospital sylhet",
+      "first": ["3454 BRAC TB diagnostics Center, South Surma"],
+      "why": "kind and district"
+    },
+    {
+      "q": "স্কুল",
+      "among": ["3414 BRAC Academy, Bogura", "3416 BRAC Academy, Jashore"],
+      "why": "a kind of centre"
+    },
+    {
+      "q": "ধানমন্ডি ব্যাংক",
+      "first": ["3683 BRAC Bank Dhanmondi 7 Branch", "3682 BRAC Bank Dhanmondi 27 Branch"],
+      "why": "kind and place"
+    },
+    {
+      "q": "আইন ফেনী",
+      "first": ["3947 BRAC Legal Aid Clinic, Feni Sadar"],
+      "among": ["3948 BRAC Legal Aid Clinic, Fulgazi"],
+      "why": "kind and district"
+    },
+    {
+      "q": "আড়ং সাভার",
+      "first": ["3542 Aarong Savar"],
+      "why": "kind and place"
+    },
+    {
+      "q": "ঋণ পাংশা",
+      "first": ["1409 Pangsha"],
+      "among": ["1648 Bagdoli/Pangsha"],
+      "why": "an everyday word for a kind"
+    },
+    {
+      "q": "মাছ বরিশাল",
+      "first": ["3909 BRAC Fisheries Hatchery, Barishal"],
+      "why": "an everyday word for a kind"
+    },
+    {
+      "q": "rajbari xyz",
+      "first": ["907 Rajbari Sadar"],
+      "near": true,
+      "why": "one word fits nowhere: the others, and the answer says so"
+    },
+    {
+      "q": "গোয়ালন্দ হাসপাতাল",
+      "first": ["892 Goalanda"],
+      "near": true,
+      "why": "there is none: the place counts more than the kind"
+    },
+    {
+      "q": "xyz sadar",
+      "none": true,
+      "why": "'sadar' alone would bring hundreds"
+    },
+    {
+      "q": "কখগঘঙ",
+      "none": true,
+      "why": "no word"
+    },
+    {
+      "q": "zzzz",
+      "none": true,
+      "why": "no word"
+    },
+    {
+      "q": "99999",
+      "none": true,
+      "why": "no code"
+    },
+    {
+      "q": "ড্রাইভিং স্কুল রাজবাড়ী",
+      "first": ["driving-school-rajbari BRAC Driving School (Rajbari)"],
+      "why": "a kind and a place"
+    },
+    {
+      "q": "manikganj nursery",
+      "first": [
+        "nursery-manikganj-nayadingi BRAC Nursery, Manikganj, Nayadingi",
+        "vadutia-mango-garden-nursery-manikganj Vadutia Mango Garden- BRAC Nursery Manikganj"
+      ],
+      "why": "a place and a kind"
+    },
+    {
+      "q": "গাড়ি চালনা সিলেট",
+      "first": ["driving-school-sylhet BRAC Driving School (Sylhet)"],
+      "why": "everyday words for a kind"
+    }
+  ]
+}

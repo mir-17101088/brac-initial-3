@@ -1,0 +1,127 @@
+.count {
+  margin: 0 0 12px;
+}
+
+.count i {
+  font-style: normal;
+}
+
+@media (max-width: 350px) {
+  .count i {
+    display: none;
+  }
+}
+
+.chips {
+  margin-top: 12px;
+}
+
+.help {
+  min-height: 24px;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+
+.found {
+  color: var(--text);
+  font-weight: 600;
+  font-size: 16px;
+  font-stretch: 86%;
+  line-height: 24px;
+}
+
+.help a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+}
+
+.help a b {
+  color: var(--text);
+  font-weight: 600;
+  border-bottom: 1px solid var(--edge);
+}
+
+.reach {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.reach [role='group'] button {
+  padding: 8px 12px;
+}
+
+.reach > button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 48px;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.head > svg {
+  animation: pick 0.32s var(--out);
+}
+
+@keyframes pick {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+.head > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-right: -12px;
+  color: var(--body);
+}
+
+.acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.acts > :first-child {
+  flex: 1;
+}
+
+.more {
+  margin-top: 24px;
+}
+
+.names {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 0 16px;
+  margin-top: 12px;
+}
+
+.names a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 56px;
+  color: var(--text);
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}

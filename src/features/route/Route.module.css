@@ -1,0 +1,337 @@
+/* ---- From and to ---- */
+.ends {
+  position: relative;
+  display: grid;
+  grid-gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ends > button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 56px;
+  padding: 4px 12px;
+  text-align: left;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+
+.ends small {
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Two lines for the long names of centres. */
+.ends span {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 16px;
+  font-stretch: 88%;
+  line-height: 24px;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.ends > .empty {
+  border: 2px solid var(--edge);
+}
+
+.empty span {
+  color: var(--soft);
+}
+
+.both {
+  grid-template-columns: 1fr 48px 1fr;
+  grid-gap: 4px;
+}
+
+.both > button:nth-child(2) {
+  grid-column: 3;
+}
+
+.both > .swap {
+  grid-row: 1;
+  grid-column: 2;
+  align-items: center;
+  padding: 0;
+  color: var(--text);
+  background: none;
+  border-color: transparent;
+}
+
+.swap svg {
+  transform: rotate(90deg);
+}
+
+.mode {
+  display: block;
+  text-align: left;
+}
+
+.mode small {
+  display: block;
+  color: var(--soft);
+  font-weight: 400;
+  font-size: 14px;
+  font-stretch: 84%;
+  line-height: 20px;
+}
+
+.route [role='group'] button {
+  min-height: 48px;
+  line-height: 20px;
+}
+
+/* ---- Answer ---- */
+.answer {
+  margin-top: 12px;
+}
+
+.answer > a,
+.answer > button {
+  margin-top: 16px;
+}
+
+.answer :global(.small) {
+  margin-top: 4px;
+}
+
+/* The ways that do lead there: what one takes, and under it how far and how long. */
+.ways {
+  display: grid;
+  grid-gap: 8px;
+  margin-top: 16px;
+}
+
+.ways small {
+  display: block;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.counter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.counter b {
+  display: inline-block;
+  min-width: 48px;
+  color: var(--sel);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.counter button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 48px;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.ideas {
+  display: flex;
+  gap: 8px;
+  margin: 12px calc(var(--side) * -1) 0;
+  padding: 0 var(--side);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.ideas::-webkit-scrollbar {
+  display: none;
+}
+
+.ideas button {
+  min-height: 56px;
+  padding: 4px 16px;
+  color: var(--text);
+  font-weight: 600;
+  line-height: 24px;
+  text-align: left;
+  white-space: nowrap;
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+}
+
+.ideas small {
+  display: block;
+  color: var(--soft);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* ---- Details ---- */
+.details {
+  padding-top: 4px;
+}
+
+.details > * + * {
+  margin-top: 24px;
+}
+
+.warn {
+  margin-top: 8px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.other {
+  margin-top: 8px;
+  color: var(--text);
+}
+
+.legs li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
+}
+
+.legs svg {
+  color: var(--soft);
+}
+
+.legs span:nth-child(2) {
+  flex: 1;
+  line-height: 24px;
+}
+
+.legs span:last-child {
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.strip {
+  display: flex;
+  margin: 8px calc(var(--side) * -1) 0;
+  padding: 0 calc(var(--side) - 8px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.strip a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 88px;
+  padding: 0 8px;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+/* The way itself runs through the outlines. */
+.strip li {
+  position: relative;
+}
+
+.strip li + li::before {
+  position: absolute;
+  top: 26px;
+  left: -14px;
+  width: 28px;
+  border-top: 2px dotted var(--sel);
+  content: '';
+}
+
+.strip svg {
+  position: relative;
+  margin-bottom: 8px;
+}
+
+.strip small {
+  color: var(--soft);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.types {
+  margin-top: 8px;
+}
+
+.types li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
+}
+
+.types b {
+  font-weight: 600;
+}
+
+.onward {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+}
+
+/* ---- Picker ---- */
+.picker h1 {
+  margin-bottom: 16px;
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.locate {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 8px;
+  color: var(--text);
+  font-weight: 600;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.locate svg {
+  width: 28px;
+}
+
+.locate small {
+  display: block;
+  color: var(--soft);
+  font-weight: 400;
+  font-size: 14px;
+}
+
+.group {
+  margin: 16px 0;
+}
+
+.group h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
