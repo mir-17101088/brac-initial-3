@@ -8,7 +8,7 @@
 //         |- every feature's routes
 //         '- *                          not found
 import { Navigate, useLocation, type RouteObject } from 'react-router';
-import { useAuthState, type ReturnState } from '../auth/index.ts';
+import { useAuthState } from '../auth/index.ts';
 import { routes as account } from '../features/account/routes.ts';
 import { routes as brac } from '../features/brac/routes.ts';
 import { routes as contribute } from '../features/contribute/routes.ts';
@@ -22,7 +22,13 @@ import { routes as route } from '../features/route/routes.ts';
 import { routes as stories } from '../features/stories/routes.ts';
 import { PATHS } from '../lib/paths/index.ts';
 import type { ShellHandle } from '../lib/shell/index.ts';
-import { AuthCallbackPage, ForgotPage, SignInPage, SignUpPage } from './pages/auth/index.ts';
+import {
+  AuthCallbackPage,
+  ForgotPage,
+  returnOf,
+  SignInPage,
+  SignUpPage,
+} from './pages/auth/index.ts';
 import { careful } from './offline/missing.ts';
 import { NotFoundPage, Problem, RouteError } from './pages/errors/ErrorPage.tsx';
 import { AtlasShell } from './shell/AtlasShell.tsx';
@@ -55,10 +61,9 @@ function warm(): void {
 /** /signin: signed in already goes home (or where the state says); otherwise the sign-in page. */
 function SignInRoute() {
   const { status } = useAuthState();
-  const location = useLocation();
-  const returnTo = (location.state as { returnTo?: ReturnState } | null)?.returnTo;
-  if (status === 'signed-in') return <Navigate to={returnTo?.path ?? PATHS.home} replace />;
-  return returnTo ? <SignInPage returnTo={returnTo} /> : <SignInPage />;
+  const returnTo = returnOf(useLocation().state);
+  if (status === 'signed-in') return <Navigate to={returnTo.path} replace />;
+  return <SignInPage returnTo={returnTo} />;
 }
 
 const lost = (error: unknown) => ({ Component: () => <Problem error={error} /> });

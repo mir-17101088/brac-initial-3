@@ -29,8 +29,8 @@ export type * from './types.ts';
 export { ApiClientProvider, useApiClient } from './context.tsx';
 export { atlasQueries } from './atlas-queries.ts';
 export type { Place, PlaceFact } from './static.ts';
-export { sendOnce, uploadFile, type Trace } from './uploads.ts';
-export { useVisits, type Visits } from './use-visits.ts';
+export { keyFor, sendOnce, uploadFile, type Trace } from './uploads.ts';
+export { useVisits, visitRequest, type Visits } from './use-visits.ts';
 export { matchDistricts, nearestDistricts } from './district-names.ts';
 export {
   useAtlasIndex,

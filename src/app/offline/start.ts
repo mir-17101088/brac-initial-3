@@ -18,7 +18,7 @@ export function startOffline(client: QueryClient): void {
   if (!('serviceWorker' in navigator)) return;
 
   // What came from the phone is asked for again as soon as the line has something newer.
-  let old = false;
+  let old = !navigator.onLine;
   const again = () => {
     if (old) void client.invalidateQueries({ predicate: isShared });
     old = false;

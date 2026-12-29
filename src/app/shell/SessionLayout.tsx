@@ -2,20 +2,33 @@
 // then `auth.identify(me.user.id)` (a different user on this device purges first), then the
 // permissions and the account's prefs. If the session runs out, a notice sits over the open page.
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { Outlet, useLocation } from 'react-router';
-import { isApiError } from '../../api/errors.ts';
-import { meQuery } from '../../api/shared-queries.ts';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router';
+import { atlasQueries, isApiError, meQuery, type Atlas } from '../../api/index.ts';
 import {
   GUEST_ME,
+  isMine,
   RequireSession,
+  sendHeld,
   useAuthState,
   useSessionExpired,
+  type HeldRequest,
   type Why,
 } from '../../auth/index.ts';
+import { href } from '../../lib/paths/index.ts';
+import { endDraft } from '../../lib/storage/drafts.ts';
 import { useOnline } from '../../lib/shell/index.ts';
 import { PermissionsRoot } from '../../permissions/index.ts';
 import { Button } from '../../ui/kit/Button.tsx';
+import { toast } from '../../ui/kit/Toast.tsx';
+import { DEMO } from '../pages/auth/Frame.tsx';
 import { SignInForm, SignInPage } from '../pages/auth/index.ts';
 import { ErrorPage } from '../pages/errors/ErrorPage.tsx';
 import { useServices } from '../services.tsx';
@@ -28,6 +41,7 @@ export function SessionLayout() {
     <>
       <RequireSession fallback={<SessionFallback />} path={location.pathname + location.search}>
         <MeGate>
+          <Held />
           <Outlet />
         </MeGate>
       </RequireSession>
@@ -144,7 +158,7 @@ function Expired() {
   const [busy, setBusy] = useState(false);
   if (!expired) return null;
   return (
-    <div className={styles.expired} role="alertdialog" aria-labelledby="expired">
+    <div className={styles.notice} role="alertdialog" aria-labelledby="expired">
       <p id="expired">সেশনের সময় শেষ। আবার সাইন ইন করলে এই পাতাতেই ফিরবেন।</p>
       <Button
         kind="main"
@@ -156,6 +170,128 @@ function Expired() {
         }}
       >
         সাইন ইন করুন
+      </Button>
+    </div>
+  );
+}
+
+const VISIT = '/me/footprint/{district_id}';
+/** What is said about a request that waited for an account, by its path. */
+const WAITED: Readonly<Record<string, { sending: string; failed: string }>> = {
+  [VISIT]: {
+    sending: 'জেলাটি আপনার তালিকায় রাখা হচ্ছে',
+    failed: 'জেলাটি আপনার তালিকায় রাখা গেল না।',
+  },
+  '/me/stories': {
+    sending: 'আপনার গল্প পাঠানো হচ্ছে',
+    failed: 'গল্পটি পাঠানো গেল না। লেখাটি এই ফোনে আছে।',
+  },
+  '/me/corrections': {
+    sending: 'আপনার লেখা পাঠানো হচ্ছে',
+    failed: 'লেখাটি পাঠানো গেল না। সেটি এই ফোনে আছে।',
+  },
+  '/game/board': {
+    sending: 'সাপ্তাহিক তালিকা বদলানো হচ্ছে',
+    failed: 'সাপ্তাহিক তালিকা বদলানো গেল না।',
+  },
+};
+
+/**
+ * What a guest wanted before signing in took them off the page (single sign-on, a new account): sent
+ * now, once, under the key it got then. It stays in the tab until it has arrived, a text also in its
+ * draft, so a lost line costs nothing.
+ */
+function Held() {
+  const { auth, api, queryClient } = useServices();
+  const { status } = useAuthState();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const here = useRef(pathname);
+  const [now, setNow] = useState<{
+    request: HeldRequest;
+    state: 'sending' | 'failed' | 'refused';
+  }>();
+  useEffect(() => {
+    here.current = pathname;
+  }, [pathname]);
+
+  const send = useCallback(
+    (request: HeldRequest) => {
+      const { path, init } = request;
+      // Only on a slow line does anybody need to hear that it is on its way.
+      const slow = window.setTimeout(() => setNow({ request, state: 'sending' }), 600);
+      sendHeld(api, request).then(
+        () => {
+          window.clearTimeout(slow);
+          setNow(undefined);
+          auth.gate.drop();
+          endDraft(path, init.body);
+          void queryClient.invalidateQueries({ predicate: isMine });
+          const id = init.params?.path?.district_id ?? init.body?.district_id;
+          const d = queryClient
+            .getQueryData<Atlas>(atlasQueries.atlas(api).queryKey)
+            ?.districts.find((x) => x.id === id);
+          if (path === VISIT) toast(`${d ? `${d.name} ` : ''}জেলার সিল জমা হলো`);
+          else if (path === '/game/board') toast('তালিকা বদলানো হয়েছে');
+          else toast(DEMO ? 'জমা হয়েছে। নমুনা সংস্করণে শুধু আপনি দেখছেন।' : 'জমা হয়েছে, ধন্যবাদ');
+          // As when the page itself has sent it: on to the list where it now stands.
+          if (path === '/me/stories' && here.current.startsWith('/share'))
+            void navigate(href.stories(d?.slug), { replace: true });
+        },
+        (e: unknown) => {
+          window.clearTimeout(slow);
+          // A refusal stays one, however often it is sent; everything else is worth another try.
+          const refused =
+            isApiError(e) &&
+            e.status >= 400 &&
+            e.status < 500 &&
+            ![401, 408, 429].includes(e.status);
+          if (refused) auth.gate.drop();
+          setNow({ request, state: refused ? 'refused' : 'failed' });
+        },
+      );
+    },
+    [api, auth, navigate, queryClient],
+  );
+  useEffect(() => {
+    const held = status === 'signed-in' ? auth.gate.take() : null;
+    if (held?.request) send(held.request);
+    else if (held) {
+      auth.gate.drop();
+      toast('সাইন ইন হয়েছে। লেখা ও ফাইল আছে, এবার পাঠিয়ে দিন।');
+    }
+  }, [auth, send, status]);
+
+  if (!now) return null;
+  const words = WAITED[now.request.path];
+  if (now.state === 'sending')
+    return (
+      <div className={styles.notice} role="status">
+        <p>{words?.sending}</p>
+      </div>
+    );
+  return (
+    <div className={styles.notice} role="alert">
+      <p>{words?.failed}</p>
+      {now.state === 'failed' ? (
+        <Button
+          kind="main"
+          onClick={() => {
+            setNow({ ...now, state: 'sending' });
+            send(now.request);
+          }}
+        >
+          আবার চেষ্টা করুন
+        </Button>
+      ) : null}
+      <Button
+        kind="text"
+        onClick={() => {
+          auth.gate.drop();
+          setNow(undefined);
+        }}
+      >
+        {now.state === 'failed' ? 'এখন নয়' : 'ঠিক আছে'}
       </Button>
     </div>
   );

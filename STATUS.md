@@ -4,16 +4,16 @@
 
 ## What works
 
-| Part                            | State                                                                                                                                                                      |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Home, "What is BRAC"            | Done, every figure with its source                                                                                                                                         |
-| 64 districts, 595 upazilas      | Done. Full text for Rajbari and Tangail; the others show data, sourced facts and what is still coming                                                                      |
-| 4,080 centres                   | Done: map, lists, one page each, search by name, place, kind and code in both scripts                                                                                      |
-| Journeys                        | Done: road, rail and river, with the BRAC centres on the way. Distances follow mapped roads, times are estimates                                                           |
-| Games                           | Done: district of the day, quiz, 60 seconds, "how far?", weekly list                                                                                                       |
-| Visits, notes, stories, reports | Done against the sample server. Private notes and photos of a visit stay on the phone                                                                                      |
-| Accounts                        | Done for three ways to sign in; BRAC has not chosen one                                                                                                                    |
-| Without a line                  | Done: opens, and shows what was seen before; private answers are never stored. A server must send a few headers for it (docs/ARCHITECTURE.md, "What the server must send") |
+| Part                            | State                                                                                                                                                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Home, "What is BRAC"            | Done, every figure with its source                                                                                                                                                                     |
+| 64 districts, 595 upazilas      | Done. Full text for Rajbari and Tangail; the others show data, sourced facts and what is still coming                                                                                                  |
+| 4,080 centres                   | Done: map, lists, one page each, search by name, place, kind and code in both scripts                                                                                                                  |
+| Journeys                        | Done: road, rail and river, with the BRAC centres on the way. Distances follow mapped roads, times are estimates                                                                                       |
+| Games                           | Done: district of the day, quiz, 60 seconds, "how far?", weekly list                                                                                                                                   |
+| Visits, notes, stories, reports | Done against the sample server. Private notes and photos of a visit stay on the phone. Two gaps: accepted stories can not be read yet (no address in the contract), and a visit has no date of its own |
+| Accounts                        | Done for three ways to sign in; BRAC has not chosen one                                                                                                                                                |
+| Without a line                  | Done: opens, and shows what was seen before; private answers are never stored. A server must send a few headers for it (docs/ARCHITECTURE.md, "What the server must send")                             |
 
 ## Waits for the server
 
@@ -36,4 +36,4 @@ Everything in [docs/BACKEND-HANDOVER.md](docs/BACKEND-HANDOVER.md), in the order
 
 ## Not checked
 
-A real phone, a real server, a real delivery of BRAC's texts for all districts.
+A real phone, a real server, a real delivery of BRAC's texts for all districts, a screen reader, a very slow line. Checked: Chrome, and Chromium 87 for old phones.

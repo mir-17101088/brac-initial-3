@@ -11,6 +11,7 @@ import {
   useAtlasLost,
   useMyDistrict,
   useVisits,
+  visitRequest,
   type AtlasDistrict,
   type Schema,
 } from '../../api/index.ts';
@@ -204,7 +205,12 @@ function District({ d, group, asked }: { d: AtlasDistrict; group: GroupId; asked
     if (place && window.scrollY < 200) engine?.burst(place.label[0], place.label[1]);
   };
   // The stamp shows once somebody is signed in, never before it can be kept.
-  const mark = (to: boolean) => withAccount('visit', () => stamp(to));
+  const mark = (to: boolean) =>
+    withAccount(
+      'visit',
+      () => stamp(to),
+      () => (to ? visitRequest(d.id) : null),
+    );
   const next = GROUPS[at + 1];
   const g = guide.data;
   const yours = <Yours d={d} been={been} own={own} fresh={stamped} />;

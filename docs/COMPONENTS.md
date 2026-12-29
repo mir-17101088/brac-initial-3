@@ -4,27 +4,28 @@ Look here before you draw something new. Each file opens with a short comment on
 
 ## `src/ui/kit`
 
-| Component                  | For                                                                         |
-| -------------------------- | --------------------------------------------------------------------------- |
-| `Button`                   | Main (one per screen), quiet and text buttons; also as a link               |
-| `FileButton`               | Opens the camera or gallery                                                 |
-| `Confirm`                  | A button for what can't be undone: asks once more in its own place          |
-| `Switch`                   | One setting, on or off, applied at once                                     |
-| `Choice`                   | A switch between two to four views                                          |
-| `form`                     | Fields: label above, error beside the field, 48 px high                     |
-| `PlaceSearch`              | Type a name, get districts and centres; the page decides what a choice does |
-| `officeGroup`              | The centres of a search as rows, with one line that says how it stands      |
-| `CentreCard`               | One centre chosen on a map: what it is, where it lies, three ways on        |
-| `CentreRow`                | One centre in a list; does the same as tapping its dot                      |
-| `Fold`                     | A titled row that opens                                                     |
-| `Title`                    | The page's `h1`; the header shows it once it has scrolled away              |
-| `Large`                    | Larger type for home and `/brac`                                            |
-| `People`                   | "One in seven" as drawn people                                              |
-| `Picture`, `Credits`       | A photo in two sizes with a fixed frame; who took it                        |
-| `PhotoPlace`               | Where a BRAC photo belongs; shows nothing until there is one                |
-| `Source`                   | Year and source under a figure                                              |
-| `Toast`                    | One short message above the bottom bar                                      |
-| `GameRing`, `Icon`, `Logo` | The five arcs of today's game; the one icon family; BRAC's mark             |
+| Component                  | For                                                                                                                              |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`                   | Main (one per screen), quiet and text buttons; also as a link                                                                    |
+| `Coming`                   | In place of something on its way or that can't come (no line, slow line, server in trouble): says which, tries again, leads back |
+| `FileButton`               | Opens the camera or gallery                                                                                                      |
+| `Confirm`                  | A button for what can't be undone: asks once more in its own place                                                               |
+| `Switch`                   | One setting, on or off, applied at once                                                                                          |
+| `Choice`                   | A switch between two to four views                                                                                               |
+| `form`                     | Fields: label above, error beside the field, 48 px high                                                                          |
+| `PlaceSearch`              | Type a name, get districts and centres; the page decides what a choice does                                                      |
+| `officeGroup`              | The centres of a search as rows, with one line that says how it stands                                                           |
+| `CentreCard`               | One centre chosen on a map: what it is, where it lies, three ways on                                                             |
+| `CentreRow`                | One centre in a list; does the same as tapping its dot                                                                           |
+| `Fold`                     | A titled row that opens                                                                                                          |
+| `Title`                    | The page's `h1`; the header shows it once it has scrolled away                                                                   |
+| `Large`                    | Larger type for home and `/brac`                                                                                                 |
+| `People`                   | "One in seven" as drawn people                                                                                                   |
+| `Picture`, `Credits`       | A photo in two sizes with a fixed frame; who took it                                                                             |
+| `PhotoPlace`               | Where a BRAC photo belongs; shows nothing until there is one                                                                     |
+| `Source`                   | Year and source under a figure                                                                                                   |
+| `Toast`                    | One short message above the bottom bar                                                                                           |
+| `GameRing`, `Icon`, `Logo` | The five arcs of today's game; the one icon family; BRAC's mark                                                                  |
 
 ## `src/ui/atlas`
 

@@ -71,10 +71,20 @@ export function SignInForm({ returnTo, onDone }: { returnTo: ReturnState; onDone
             )}
           </Form>
           <div className={styles.links}>
-            <Button kind="text" to={PATHS.forgot}>
+            <Button
+              kind="text"
+              to={PATHS.forgot}
+              state={{ returnTo }}
+              onClick={() => auth.gate.leave()}
+            >
               পাসওয়ার্ড ভুলে গেছি
             </Button>
-            <Button kind="text" to={PATHS.signup}>
+            <Button
+              kind="text"
+              to={PATHS.signup}
+              state={{ returnTo }}
+              onClick={() => auth.gate.leave()}
+            >
               নতুন অ্যাকাউন্ট
             </Button>
           </div>

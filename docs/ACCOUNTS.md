@@ -16,15 +16,16 @@ Every BRAC employee has one account: name, PIN, office e-mail, programme, postin
 
 ## Flows
 
-- **Sign up** `/signup`: who you are, where you work, password, six-digit code by e-mail. The step sits in the history (Back works); what was typed stays for the tab, the password never does.
+- **Sign up** `/signup`: who you are, where you work, password, six-digit code by e-mail. The step sits in the history (Back works); what was typed stays for the tab, the password never does. The code on its way stays too: a reload opens at the code while it counts, afterwards the password is asked for again.
 - **Sign in** `/signin`; the header shows "সাইন ইন" to a guest and the initials to a person (they lead to `/account`).
-- **Forgotten password** `/forgot`: e-mail, code, new password, signed in.
+- **Forgotten password** `/forgot`: e-mail, code, new password, signed in. A reload opens at the code.
+- **Back to where it began**: `/signin`, `/signup` and `/forgot` take `returnTo` in `location.state`; `returnOf()` lets only pages of this app through.
 - **Session ended**: a notice over the open page; own accounts sign in again in the sheet, without leaving the page.
-- **Guest**: reading, map, journeys and games are open. A visit, a place in the weekly list or sending something opens a small sheet (`Ask` in `src/app/shell/SessionLayout.tsx`). After signing in, the held request is sent. Today's round, played as a guest, moves to the account with its points.
+- **Guest**: reading, map, journeys and games are open. A visit, a place in the weekly list or sending something opens a small sheet (`Ask` in `src/app/shell/SessionLayout.tsx`). After signing in, the held request is sent, also when signing in loads the page again (single sign-on, the sample person, a new account): it waits in the tab for up to 30 minutes and goes once, under the same `Idempotency-Key` (`src/auth/held.ts`; `Held` in the same layout). One with files is not kept; the person comes back to the page and its draft. If it can't be sent, a notice says so and offers another try, and the draft stays. Today's round, played as a guest, moves to the account with its points.
 
 ## For the other features
 
-- `useWithAccount()` from `src/auth`: `withAccount('visit', () => ...)` runs at once for a person, after the sheet for a guest. Use it before anything that shows success or uploads files.
+- `useWithAccount()` from `src/auth`: `withAccount('visit', () => ...)` runs at once for a person, after the sheet for a guest. Use it before anything that shows success or uploads files. The third argument gives the call it will make (`() => visitRequest(id)`, `null` with files); without it the call is lost when signing in loads the page. A new kind of call needs a line in `MAY_WAIT` in `src/auth/held.ts`, never one with a secret in it.
 - Without it the client still holds writes to `/me/*`, `/submissions`, `/uploads`, `/stories` and `PUT /game/board` (`needs` in `src/auth/guest.ts`). A closed sheet rejects with `aborted`.
 - A new `GET /me/...` needs a line in `ANSWERS` in the same file, otherwise a guest gets a 401.
 
@@ -49,15 +50,12 @@ Accounts live on the phone (`bd.demo.accounts`): PBKDF2 hash with salt, never th
 
 ## Left to do
 
-State: 29 December 2026, 18:49. Works and was walked through on a build at 390x844 and 320x568 (dark only).
+State: 30 December 2026. The pages were walked through on a build on 29 December at 390x844 and 320x568 (dark only). What came on 30 December, the held request after a page load and the code step after a reload, is tested (`src/app/shell/held.test.tsx`, `src/app/pages/auth/signup.test.tsx`) and the held request was tried in a browser: a guest marks a visit, signs in, and finds it marked.
 
-1. **Look again:** all pages in light and at 1366x768, the glass card on the photo in light, and the photo edge fixed after the last pictures (`src/app/pages/auth/Auth.module.css`, `.behind`).
+1. **Look again:** all pages in light and at 1366x768, the glass card on the photo in light, and the photo edge fixed after the last pictures (`src/app/pages/auth/Auth.module.css`, `.behind`). New: the notice after a held request that failed, and the two text buttons under the code.
 2. **Welcome after the first sign-in** is missing: a small sheet on home that asks only for a posting that is not known yet (`src/app/shell/SessionLayout.tsx`).
-3. **Held request across a page load** (not started): with single sign-on, the sample person or a sign-up started from the sheet, the page returns to home or to the same path, but the request itself is lost. Keep it in `sessionStorage` in `createGate()` (`src/auth/guest.ts`) and send it once after `enter()`. `/signup` and `/forgot` also need the `returnTo` that `/signin` already has.
-4. **Phone data per account:** `bd.notes`, `bd.recent`, `bd.game.best` and `bd.draft.contribute` are still shared by everybody on the phone. Move them aside at sign-out by `subFingerprint()` (`src/auth/storage.ts`, `session.ts`), bring them back at sign-in, and add "my data on this phone" with a delete button to `src/features/account/AccountPage.tsx`.
-5. **Reload in the code step** (not started) loses the challenge (`SignUpPage.tsx`, `ForgotPage.tsx`): keep `challenge` in `sessionStorage`, because old phones drop the page while the e-mail is read.
-6. **Sign-out without a line:** the server session stays alive; note it on the phone and end it at the next start (`logout()` in `src/auth/session.ts`).
-7. **An offer after today's district** for guests: a line in the result card, `useWithAccount()('points', ...)` (games).
-8. **Account deletion:** in the contract and the mock, no button yet. Resend button: show the seconds left.
-9. `setOwner()` in `mocks/db/mine.ts` is one value for the page; on the HTTP demo server two people at the same moment could mix. `src/app/pages/auth/strings*.ts` and `SignIn.module.css` are partly unused.
-10. Tests still missing: the sign-up page, the sheet inside the app, the guest's round moving to an account.
+3. **Sign-out without a line:** the server session stays alive; note it on the phone and end it at the next start (`logout()` in `src/auth/session.ts`).
+4. **An offer after today's district** for guests: a line in the result card, `useWithAccount()('points', ...)` (games).
+5. **Account deletion:** in the contract and the mock, no button yet.
+6. `setOwner()` in `mocks/db/mine.ts` is one value for the page; on the HTTP demo server two people at the same moment could mix. `src/app/pages/auth/strings*.ts` and `SignIn.module.css` are partly unused.
+7. Tests still missing: the sheet inside the app, the guest's round moving to an account.

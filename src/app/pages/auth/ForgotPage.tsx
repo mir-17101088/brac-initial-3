@@ -1,19 +1,21 @@
-// /forgot: office e-mail, code, new password, and straight back in.
+// /forgot: office e-mail, code, new password, and straight back in. After a reload the page opens at the
+// code, which has to be typed again: it is not kept.
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { useApiClient } from '../../../api/index.ts';
 import { useEnter } from '../../../auth/index.ts';
-import { PATHS } from '../../../lib/paths/index.ts';
 import { Field, Form, type Errors } from '../../../ui/kit/form.tsx';
-import { CodeStep, sentOf, type Sent } from './CodeStep.tsx';
+import { CodeStep, forgetSent, sentOf, useSent } from './CodeStep.tsx';
 import { Frame } from './Frame.tsx';
+import { returnOf } from './return.ts';
 import { errorsOf } from './SignInPage.tsx';
 
 export function ForgotPage() {
   const api = useApiClient();
   const enter = useEnter();
   const navigate = useNavigate();
-  const [sent, setSent] = useState<Sent>();
+  const returnTo = returnOf(useLocation().state);
+  const [sent, setSent] = useSent('forgot');
   const [code, setCode] = useState<string>();
 
   const ask = async (v: Record<string, string>): Promise<Errors | void> => {
@@ -36,8 +38,9 @@ export function ForgotPage() {
           password: v.password ?? '',
         },
       });
+      forgetSent('forgot');
       await enter();
-      void navigate(PATHS.home, { replace: true });
+      void navigate(returnTo.path, { replace: true });
     } catch (e) {
       return errorsOf(e);
     }
@@ -66,7 +69,12 @@ export function ForgotPage() {
         title="ইমেইল দেখুন"
         intro={`${sent.challenge.sent_to} ঠিকানায় অ্যাকাউন্ট থাকলে সেখানে একটি কোড গেছে।`}
       >
-        <CodeStep sent={sent} onSent={setSent} onRight={(_, right) => setCode(right)} />
+        <CodeStep
+          sent={sent}
+          onSent={setSent}
+          onRight={(_, right) => setCode(right)}
+          onRestart={() => setSent()}
+        />
       </Frame>
     );
   return (

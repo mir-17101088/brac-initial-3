@@ -6,6 +6,7 @@ import { useNavigate, useParams } from 'react-router';
 import {
   atlasQueries,
   isApiError,
+  keyFor,
   sendOnce,
   useApiClient,
   useAtlasIndex,
@@ -74,23 +75,19 @@ function Share({ first }: { first: string }) {
     else delete rest[id];
     writeMine(KEY, rest);
   };
+  const keep = (trace: Trace) => write({ text: now().text, ...trace });
+  const story = (key: string, files: readonly string[] = []) => ({
+    params: { header: { 'Idempotency-Key': key } },
+    body: {
+      district_id: id,
+      text: text.trim(),
+      ...(files.length ? { photos: [...files], photo_consent: true } : {}),
+    },
+  });
   const send = useMutation({
     mutationFn: async () =>
-      sendOnce(
-        api,
-        await photosOf(`story-${id}`),
-        'story_photo',
-        now(),
-        (trace) => write({ text: now().text, ...trace }),
-        (key, files) =>
-          api.post('/me/stories', {
-            params: { header: { 'Idempotency-Key': key } },
-            body: {
-              district_id: id,
-              text: text.trim(),
-              ...(files.length ? { photos: files, photo_consent: true } : {}),
-            },
-          }),
+      sendOnce(api, await photosOf(`story-${id}`), 'story_photo', now(), keep, (key, files) =>
+        api.post('/me/stories', story(key, files)),
       ),
     onSuccess: async () => {
       write(null);
@@ -113,7 +110,15 @@ function Share({ first }: { first: string }) {
               text.trim().length < 3 ? 'text' : photos.length && !agreed ? 'agreed' : null;
             setWrong(bad ?? undefined);
             if (bad) e.currentTarget.querySelector<HTMLElement>(`[name="${bad}"]`)?.focus();
-            else if (!send.isPending) withAccount('send', () => send.mutate());
+            else if (!send.isPending)
+              withAccount(
+                'send',
+                () => send.mutate(),
+                () =>
+                  photos.length
+                    ? null
+                    : { method: 'post', path: '/me/stories', init: story(keyFor(now(), keep)) },
+              );
           }}
         >
           <DistrictField

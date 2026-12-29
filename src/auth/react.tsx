@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { useOnline } from '../lib/shell/index.ts';
 import type { Why } from './guest.ts';
+import type { HeldRequest } from './held.ts';
 import type { AuthSession } from './session.ts';
 import type { AuthSnapshot } from './types.ts';
 
@@ -54,13 +55,18 @@ export function useSessionExpired(): {
 
 /**
  * For a button that needs an account: runs `then` at once for somebody signed in, and for a guest
- * after the sign-in sheet. Closing the sheet does nothing.
+ * after the sign-in sheet. Closing the sheet does nothing. `request` gives the call that `then` will
+ * make, so that it is not lost when signing in loads the page again; null when it has files.
  */
-export function useWithAccount(): (why: Why, then: () => void) => void {
+export function useWithAccount(): (
+  why: Why,
+  then: () => void,
+  request?: () => HeldRequest | null,
+) => void {
   const auth = useAuth();
-  return (why, then) => {
+  return (why, then, request) => {
     if (!auth.guest || auth.getSnapshot().status !== 'signed-out') return then();
-    void auth.gate.ask(why).then((ok) => {
+    void auth.gate.ask(why, request?.()).then((ok) => {
       if (ok) then();
     });
   };

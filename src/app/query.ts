@@ -2,11 +2,14 @@
 // 5xx with backoff (§3), so Query never retries. networkMode offlineFirst (§1): a query still
 // runs while offline, so the service worker's cache can answer it; the ApiClient's own retries
 // pause offline. Features set their own staleTime per §5 (district 10 min, home 5 min, …).
-import { QueryClient } from '@tanstack/react-query';
+import { onlineManager, QueryClient } from '@tanstack/react-query';
 
 const MIN = 60_000;
 
 export function createQueryClient(): QueryClient {
+  // Query takes a line for granted until it sees it go. An app that was opened without one (src/sw)
+  // would not notice when it comes back, and what had failed would stay away.
+  onlineManager.setOnline(navigator.onLine !== false);
   return new QueryClient({
     defaultOptions: {
       queries: {

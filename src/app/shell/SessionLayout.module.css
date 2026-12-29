@@ -1,4 +1,4 @@
-.expired {
+.notice {
   position: fixed;
   right: 12px;
   bottom: calc(var(--bar) + 12px);

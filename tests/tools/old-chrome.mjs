@@ -36,6 +36,20 @@ const SCREENS = {
   find: '/find',
   me: '/me',
   contribute: '/contribute',
+  hub: '/play',
+  quiz: '/play/quiz',
+  week: '/play/week',
+  upazila: '/d/tangail/u/basail',
+  centre: '/o/1000',
+  brac: '/brac',
+  topic: '/brac/health',
+  stories: '/stories/rajbari',
+  share: '/share/rajbari',
+  visit: '/me/rajbari',
+  signup: '/signup',
+  signin: '/signin',
+  account: '/account',
+  unknown: '/no-such-page',
 };
 let bad = 0;
 for (const [name, path] of Object.entries(SCREENS)) {

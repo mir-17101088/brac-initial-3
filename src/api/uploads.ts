@@ -40,6 +40,13 @@ export interface Trace {
   files?: Readonly<Record<string, string>>;
 }
 
+/** The key a draft will be sent under, settled before it is sent: a held request carries the same one. */
+export function keyFor(trace: Trace, keep: (trace: Trace) => void): string {
+  const key = trace.key ?? uuidv4();
+  keep({ ...trace, key });
+  return key;
+}
+
 /**
  * Sends a text with its files once, however often the person has to press. Key and file ids stay with
  * the draft (`keep`), so a try after a lost answer is the same request, and the server answers it

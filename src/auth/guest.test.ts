@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ApiClient } from '../api/client.ts';
 import { createGate, GUEST_ME, guestAware } from './guest.ts';
+import { HELD_MS } from './held.ts';
 import type { AuthSnapshot } from './types.ts';
 
 function setup(guest = true) {
@@ -49,6 +50,57 @@ describe('a guest', () => {
     gate.answer(false);
     await expect(done).rejects.toMatchObject({ code: 'aborted', ui: 'silent' });
     expect(call).not.toHaveBeenCalled();
+  });
+});
+
+describe('what a guest wanted, after signing in has loaded the page again', () => {
+  beforeEach(() => sessionStorage.clear());
+  afterEach(() => vi.useRealTimers());
+  const wants = async (path: '/me/stories' | '/uploads', init: object) => {
+    const { api, gate } = setup();
+    const post = api.post as unknown as (path: string, init: object) => Promise<unknown>;
+    post(path, init).catch(() => undefined);
+    await vi.waitFor(() => expect(gate.open()).toBe('send'));
+    return gate;
+  };
+  const story = {
+    params: { header: { 'Idempotency-Key': 'key-of-the-draft' } },
+    body: { district_id: '82', text: 'মাঠের একটি গল্প' },
+  };
+
+  it('is given out once, with its key, and stays kept until it has arrived', async () => {
+    await wants('/me/stories', story);
+    const page = createGate();
+    const held = { request: { method: 'post', path: '/me/stories', init: story } };
+    expect(page.take()).toEqual(held);
+    expect(page.take()).toBeNull();
+    // The page is lost while it is being sent: again, under the same key.
+    expect(createGate().take()).toEqual(held);
+    page.drop();
+    expect(createGate().take()).toBeNull();
+  });
+
+  it('stays when the person goes to make an account, goes when they close the sheet or sign in there', async () => {
+    const gate = await wants('/me/stories', story);
+    expect(gate.take()).toBeNull(); // the open page sends it itself
+    gate.leave();
+    gate.answer(false); // the page behind the sheet goes away afterwards
+    expect(gate.take()?.request).toMatchObject({ init: story });
+    for (const ok of [true, false]) {
+      (await wants('/me/stories', story)).answer(ok);
+      expect(createGate().take()).toBeNull();
+    }
+  });
+
+  it('never holds files or anything that is not on the list, and nothing for more than half an hour', async () => {
+    await wants('/me/stories', { body: { ...story.body, photos: ['fil_1'] } });
+    expect(createGate().take()).toEqual({ request: null });
+    await wants('/uploads', { body: { name: 'a.jpg' } });
+    expect(sessionStorage.getItem('bd.auth.held')).not.toContain('a.jpg');
+    await wants('/me/stories', story);
+    vi.useFakeTimers({ now: Date.now() + HELD_MS + 1 });
+    expect(createGate().take()).toBeNull();
+    expect(sessionStorage.length).toBe(0);
   });
 });
 

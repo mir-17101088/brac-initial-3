@@ -9,6 +9,7 @@ import {
   useAtlasIndex,
   useAtlasLost,
   useVisits,
+  visitRequest,
   type AtlasDistrict,
 } from '../../api/index.ts';
 import { useWithAccount } from '../../auth/index.ts';
@@ -92,7 +93,13 @@ function Visit({ d }: { d: AtlasDistrict }) {
             kind="main"
             wide
             icon="foot"
-            onClick={() => withAccount('visit', () => set(d.id, true))}
+            onClick={() =>
+              withAccount(
+                'visit',
+                () => set(d.id, true),
+                () => visitRequest(d.id),
+              )
+            }
           >
             এখানে গিয়েছি
           </Button>

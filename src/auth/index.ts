@@ -17,6 +17,8 @@ export {
 } from './config.ts';
 export { isMine, useEnter } from './enter.ts';
 export { GUEST_ME, guestAware, type Why } from './guest.ts';
+export { sendHeld, type HeldRequest } from './held.ts';
+export { toReturnState } from './storage.ts';
 export {
   AuthRoot,
   RequireSession,

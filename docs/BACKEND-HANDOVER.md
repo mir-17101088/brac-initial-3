@@ -185,6 +185,7 @@ JPEG, PNG, WebP or PDF; 10 MB a file, five files. The phone makes pictures small
 | Lists                           | Come whole. Only the review queue (later) has pages                                                                                                                                                                                                    |
 | Unknown query parameter         | 400 `unknown_parameter`                                                                                                                                                                                                                                |
 | Other address than the app's    | Allow the app's origin with these headers and expose `X-Request-Id`, `ETag`, `Retry-After`. Same address is simpler, and needed for cookies                                                                                                            |
+| Serving the app itself          | The service worker needs a few headers: "What the server must send" in [ARCHITECTURE.md](ARCHITECTURE.md)                                                                                                                                              |
 
 Every key in an answer is always there: `null` means "not supplied yet", `[]` means "none". Numbers are plain; the app writes Bangla digits. Times carry an offset (`2026-12-29T09:30:00+06:00`).
 

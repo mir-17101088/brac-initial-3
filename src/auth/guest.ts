@@ -2,6 +2,7 @@
 import type { ApiClient } from '../api/client.ts';
 import { ApiError } from '../api/errors.ts';
 import type { Me } from '../api/types.ts';
+import { dropHeld, keepHeld, readHeld, toHeld, type Held, type HeldRequest } from './held.ts';
 import type { AuthSession } from './session.ts';
 
 export const GUEST_ME: Me = {
@@ -28,10 +29,20 @@ export const GUEST_ME: Me = {
 export type Why = 'visit' | 'send' | 'points' | 'expired';
 
 export interface Gate {
-  /** Opens the sign-in sheet. True once somebody is signed in, false when it was closed. */
-  ask(why: Why): Promise<boolean>;
-  /** The sheet's answer. */
+  /**
+   * Opens the sign-in sheet. True once somebody is signed in, false when it was closed. `request` is
+   * what the person wants, kept in this tab in case signing in loads the page again (held.ts); null
+   * when it has files.
+   */
+  ask(why: Why, request?: HeldRequest | null): Promise<boolean>;
+  /** The sheet's answer. The page goes on by itself or not at all, so nothing is kept. */
   answer(ok: boolean): void;
+  /** Off to another page for an account: the question closes, what was wanted stays. */
+  leave(): void;
+  /** What still waits once somebody is signed in. Given out once; it stays kept until drop(). */
+  take(): Held | null;
+  /** It has arrived, or nobody wants it any more. */
+  drop(): void;
   readonly open: () => Why | null;
   readonly subscribe: (cb: () => void) => () => void;
 }
@@ -39,21 +50,40 @@ export interface Gate {
 export function createGate(): Gate {
   let why: Why | null = null;
   let waiting: ((ok: boolean) => void)[] = [];
+  let taken = false;
   const subs = new Set<() => void>();
   const tell = () => subs.forEach((cb) => cb());
+  const close = (ok: boolean) => {
+    const all = waiting;
+    waiting = [];
+    why = null;
+    tell();
+    all.forEach((resolve) => resolve(ok));
+  };
   return {
-    ask(next) {
+    ask(next, request) {
       why = next;
+      taken = false;
+      if (request === undefined) dropHeld();
+      else keepHeld(request);
       tell();
       return new Promise((resolve) => waiting.push(resolve));
     },
     answer(ok) {
-      const all = waiting;
-      waiting = [];
-      why = null;
-      tell();
-      all.forEach((resolve) => resolve(ok));
+      if (!why) return;
+      dropHeld();
+      close(ok);
     },
+    leave() {
+      if (why) close(false);
+    },
+    take() {
+      // While the sheet is open its own page still waits, and sends it.
+      const held = why || taken ? null : readHeld();
+      if (held) taken = true;
+      return held;
+    },
+    drop: dropHeld,
     open: () => why,
     subscribe(cb) {
       subs.add(cb);
@@ -81,7 +111,8 @@ const needs = (path: string): Why | null =>
 /**
  * The client the app uses. For a guest it answers "me" itself and holds a write that needs an
  * account until the person has signed in, then sends it. Closing the sheet rejects it as aborted,
- * so an optimistic change goes back.
+ * so an optimistic change goes back. If signing in loads the page again, the app sends what was kept
+ * (`Held` in src/app/shell/SessionLayout.tsx).
  */
 export function guestAware(
   api: ApiClient,
@@ -98,7 +129,7 @@ export function guestAware(
       if (method === 'get') return path in ANSWERS ? ANSWERS[path] : send(path, ...init);
       const why = needs(path);
       if (!why) return send(path, ...init);
-      if (!(await auth.gate.ask(why)))
+      if (!(await auth.gate.ask(why, toHeld(method, path, init[0]))))
         throw new ApiError({ status: 0, code: 'aborted', operation: `${method} ${path}` });
       const result = await send(path, ...init);
       onSent();

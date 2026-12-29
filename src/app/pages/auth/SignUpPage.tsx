@@ -1,5 +1,6 @@
 // /signup in short steps: who you are, where you work, password, code. The step sits in the history,
-// so "back" goes one step back; what was typed (never the password) stays for this tab.
+// so "back" goes one step back; what was typed (never the password) stays for this tab, and so does the
+// code on its way. The server has the password by then, so a reload at the code asks for nothing twice.
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
@@ -8,8 +9,9 @@ import { useEnter } from '../../../auth/index.ts';
 import { toBnDigits, toLatinDigits } from '../../../lib/format/index.ts';
 import { PATHS } from '../../../lib/paths/index.ts';
 import { Field, Form, SelectField, type Errors } from '../../../ui/kit/form.tsx';
-import { CodeStep, sentOf, type Sent } from './CodeStep.tsx';
+import { CodeStep, forgetSent, sentOf, useSent } from './CodeStep.tsx';
 import { Frame } from './Frame.tsx';
+import { returnOf } from './return.ts';
 import { errorsOf } from './SignInPage.tsx';
 
 const KEY = 'bd.signup';
@@ -29,17 +31,13 @@ export function SignUpPage() {
   const navigate = useNavigate();
   const [draft, setDraft] = useState(read);
   const [wrong, setWrong] = useState<Errors>({});
-  const [sent, setSent] = useState<Sent>();
+  const [sent, setSent] = useSent('signup');
   const [waiting, setWaiting] = useState(false);
-  const asked = (useLocation().state as { step?: number } | null)?.step ?? 1;
+  const state: unknown = useLocation().state;
+  const returnTo = returnOf(state);
+  const asked = (state as { step?: number } | null)?.step ?? (sent ? 4 : 1);
   const step =
-    asked === 4 && !sent
-      ? 3
-      : !draft.pin
-        ? 1
-        : !draft.posting_district_id
-          ? Math.min(asked, 2)
-          : asked;
+    asked === 4 && sent ? 4 : !draft.pin ? 1 : Math.min(asked, draft.posting_district_id ? 3 : 2);
   const { data: options } = useQuery({
     queryKey: ['account', 'options'],
     queryFn: () => api.get('/account/options'),
@@ -55,7 +53,7 @@ export function SignUpPage() {
     } catch {
       // No storage: the steps still work until the page is closed.
     }
-    void navigate(PATHS.signup, { state: { step: to } });
+    void navigate(PATHS.signup, { state: { step: to, returnTo } });
   };
   const who = (v: Draft): Errors | void => {
     const pin = toLatinDigits(v.pin ?? '').trim();
@@ -118,16 +116,24 @@ export function SignUpPage() {
           onSent={setSent}
           onRight={async (state) => {
             sessionStorage.removeItem(KEY);
+            forgetSent('signup');
             if (state === 'waiting') return setWaiting(true);
             await enter();
-            void navigate(PATHS.home, { replace: true });
+            void navigate(returnTo.path, { replace: true });
+          }}
+          onRestart={() => {
+            setSent();
+            next(1);
           }}
         />
       </Frame>
     );
   if (step === 3)
     return (
-      <Frame title="পাসওয়ার্ড দিন">
+      <Frame
+        title="পাসওয়ার্ড দিন"
+        {...(asked === 4 ? { intro: 'আগের কোডটি আর চলবে না। পাসওয়ার্ড দিলে নতুন কোড যাবে।' } : {})}
+      >
         <Form key="3" send="অ্যাকাউন্ট খুলুন" onSend={open}>
           {(errors) => (
             <>

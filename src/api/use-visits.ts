@@ -19,6 +19,13 @@ export interface Visits {
   set: (district_id: string, visited: boolean) => void;
 }
 
+/** "I was here" as a request, for the sheet that keeps it while somebody signs in. */
+export const visitRequest = (district_id: string) => ({
+  method: 'put' as const,
+  path: '/me/footprint/{district_id}',
+  init: { params: { path: { district_id } }, body: { marked_at: new Date().toISOString() } },
+});
+
 export function useVisits(): Visits {
   const api = useApiClient();
   const client = useQueryClient();

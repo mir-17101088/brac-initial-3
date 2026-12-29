@@ -286,8 +286,10 @@ def without_a_line(browser) -> None:
         page.evaluate("document.querySelector('main h1').dataset.mark = 'same'")
         account = "header a[aria-label='আমার অ্যাকাউন্ট']"
         check("who is reading isn't known", page.inner_text(account).strip() == "")
+        since = time.time()
         ctx.set_offline(False)
         check("the line is back: the page goes on as the person's own", until(lambda: page.inner_text(account).strip(), 15) and page.query_selector("main h1[data-mark=same]"))
+        check("and what came from the phone is asked for again", until(lambda: asked("/api/v1/atlas", since), 10))
         ctx.set_offline(True)
     page = visit(ctx, f"/o/{unseen}")
     says(page, "এই ফোনে রাখা নেই")
@@ -295,7 +297,7 @@ def without_a_line(browser) -> None:
     time.sleep(1)
     check("trying again without a line changes nothing", "এই ফোনে রাখা নেই" in main_text(page))
     ctx.set_offline(False)
-    check("the line is back: the page comes by itself", until(lambda: "এই ফোনে রাখা নেই" not in main_text(page) and page.query_selector("main h1"), 15) and not WRONG.search(main_text(page)), main_text(page)[:200])
+    check("the line is back: the page comes by itself", until(lambda: page.query_selector("main h1 [lang=en]"), 15) and not WRONG.search(main_text(page)), main_text(page)[:200])
     ctx.close()
 
 
@@ -392,7 +394,11 @@ def new_version(browser) -> None:
     page.get_by_role("button", name="এখন নয়").click()
     check("closed with the cross, the notice is gone", until(lambda: NOTICE not in page.inner_text("body"), 3))
     ctx.set_offline(True)
+    empty = ctx.new_page()
+    page.close()
+    time.sleep(2)  # Chrome changes the worker once the last page is gone
     page = visit(ctx, "/")
+    empty.is_closed()
     check("the next start opens the new one, even without a line", is_home(page, "আজ কোথায় যাবেন? নতুন"), page.inner_text("body")[:200])
     ctx.set_offline(False)
     ctx.close()

@@ -2,11 +2,12 @@
 // Text and file stay on this phone until they have gone. A page that leads here hands over what it is
 // about in location.state: a centre, or a section.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useParams } from 'react-router';
 import {
   atlasQueries,
   isApiError,
+  keyFor,
   meQuery,
   sendOnce,
   useApiClient,
@@ -26,7 +27,7 @@ import { DistrictField } from '../../ui/kit/DistrictField.tsx';
 import { FileButton } from '../../ui/kit/FileButton.tsx';
 import { AreaField, Field, SelectField } from '../../ui/kit/form.tsx';
 import { Title } from '../../ui/kit/Title.tsx';
-import { clearDraft, EMPTY, readDraft, writeDraft, type Draft } from './draft.ts';
+import { clearDraft, EMPTY, onDraftGone, readDraft, writeDraft, type Draft } from './draft.ts';
 import styles from './Contribute.module.css';
 
 type Kind = Schema<'CorrectionKind'>;
@@ -115,6 +116,17 @@ export function ContributePage() {
     setDraft(latest.current);
     writeDraft(latest.current);
   };
+  // A report that waited for an account is sent from outside this page; the form empties with its draft.
+  useEffect(
+    () =>
+      onDraftGone(() => {
+        if (!latest.current.trace.key) return;
+        latest.current = EMPTY;
+        setDraft(EMPTY);
+        setTried(false);
+      }),
+    [],
+  );
   const { kind } = draft;
   const text = draft.text.trim();
   const link = linkOf(draft.link);
@@ -134,6 +146,18 @@ export function ContributePage() {
           : undefined,
   };
 
+  const report = (as: Kind, key: string, file_id?: string) => ({
+    params: { header: { 'Idempotency-Key': key } },
+    body: {
+      kind: as,
+      district_id: about ? district : null,
+      section: about ? draft.section : null,
+      text: text || null,
+      ...(centre ? { service_point_id: centre.id } : {}),
+      ...(about && link ? { source_url: link } : {}),
+      ...(file_id ? { file_id } : {}),
+    },
+  });
   const send = useMutation({
     mutationFn: async (as: Kind) =>
       sendOnce(
@@ -142,19 +166,7 @@ export function ContributePage() {
         'submission_attachment',
         latest.current.trace,
         (trace) => change({ trace }),
-        (key, [file_id]) =>
-          api.post('/me/corrections', {
-            params: { header: { 'Idempotency-Key': key } },
-            body: {
-              kind: as,
-              district_id: about ? district : null,
-              section: about ? draft.section : null,
-              text: text || null,
-              ...(centre ? { service_point_id: centre.id } : {}),
-              ...(about && link ? { source_url: link } : {}),
-              ...(file_id ? { file_id } : {}),
-            },
-          }),
+        (key, [file_id]) => api.post('/me/corrections', report(as, key, file_id)),
       ),
     onSuccess: async () => {
       clearDraft();
@@ -190,7 +202,16 @@ export function ContributePage() {
               setTried(true);
               const bad = wrong.link ? 'link' : wrong.text ? 'text' : null;
               if (bad) e.currentTarget.querySelector<HTMLElement>(`[name="${bad}"]`)?.focus();
-              else if (!send.isPending) withAccount('send', () => send.mutate(kind));
+              else if (!send.isPending)
+                withAccount(
+                  'send',
+                  () => send.mutate(kind),
+                  () => {
+                    if (about && photos.length) return null;
+                    const key = keyFor(latest.current.trace, (trace) => change({ trace }));
+                    return { method: 'post', path: '/me/corrections', init: report(kind, key) };
+                  },
+                );
             }}
           >
             {about ? (

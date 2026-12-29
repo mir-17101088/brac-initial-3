@@ -104,6 +104,7 @@ export function createAuthSession(deps: AuthSessionDeps): AuthSession {
   let api: Pick<ApiClient, 'delete'> | null = null;
   const methods = deps.methods ?? { password: false, sso: true };
   const cookies = deps.kind !== 'oidc';
+  const gate = createGate();
 
   const set = (patch: Partial<AuthSnapshot>) => {
     snapshot = { ...snapshot, ...patch };
@@ -181,6 +182,7 @@ export function createAuthSession(deps: AuthSessionDeps): AuthSession {
           // No adapter, nothing local to drop; the purge below still runs.
         }
         await purge('sign-out');
+        gate.drop();
         closeMine();
         set({ ...SIGNED_OUT, signedOut: 'other-tab' });
         // Not a new sign-in redirect: the IdP may not have ended its session yet, so a
@@ -233,7 +235,7 @@ export function createAuthSession(deps: AuthSessionDeps): AuthSession {
     kind: deps.kind,
     methods,
     guest: deps.guest ?? false,
-    gate: createGate(),
+    gate,
     ready,
     connect(client) {
       api = client;
@@ -266,6 +268,7 @@ export function createAuthSession(deps: AuthSessionDeps): AuthSession {
       if (methods.password) await api?.delete('/account/session').catch(() => undefined);
       // Purge first, even when the adapter can't load: local data must go on a shared device.
       await purge('sign-out');
+      gate.drop();
       forgetSubject();
       closeMine();
       set({ ...SIGNED_OUT, signedOut: 'this-tab' });
